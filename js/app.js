@@ -1360,6 +1360,73 @@
     });
   }
 
+  /* ---------- Zakat calculator ---------- */
+  const NISAB_USD = 5000;
+  const ZAKAT_RATE = 0.025;
+  const GOLD_USD_PER_GRAM = 60;
+  const SILVER_USD_PER_GRAM = 0.75;
+
+  function formatMoney(value) {
+    try {
+      return new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD"
+      }).format(Number.isFinite(value) ? value : 0);
+    } catch (error) {
+      return "$" + (Number.isFinite(value) ? value : 0).toFixed(2);
+    }
+  }
+
+  function readAssetValue(formData, name) {
+    const value = Number(formData.get(name));
+    return Number.isFinite(value) && value > 0 ? value : 0;
+  }
+
+  function calculateZakat(form) {
+    if (!form.reportValidity()) {
+      return;
+    }
+
+    const data = new FormData(form);
+    const cash = readAssetValue(data, "cash");
+    const investments = readAssetValue(data, "investments");
+    const goldGrams = readAssetValue(data, "gold");
+    const silverGrams = readAssetValue(data, "silver");
+    const goldValue = goldGrams * GOLD_USD_PER_GRAM;
+    const silverValue = silverGrams * SILVER_USD_PER_GRAM;
+    const total = cash + investments + goldValue + silverValue;
+    const obligatory = total > NISAB_USD;
+    const zakatDue = obligatory ? total * ZAKAT_RATE : 0;
+
+    const result = $("[data-zakat-result]", form);
+    if (!result) {
+      return;
+    }
+
+    result.querySelector("[data-zakat-total]").textContent = formatMoney(total);
+    result.querySelector("[data-zakat-due]").textContent = formatMoney(zakatDue);
+    result.querySelector("[data-zakat-gold-value]").textContent = formatMoney(goldValue);
+    result.querySelector("[data-zakat-silver-value]").textContent = formatMoney(silverValue);
+    result.querySelector("[data-zakat-message]").textContent = obligatory
+      ? "Zakat is obligatory: total assets exceed the static $5,000 Nisab. Zakat due is 2.5% of total assets."
+      : "Zakat is not obligatory: total assets are below the static $5,000 Nisab.";
+    result.classList.toggle("zakat-result--obligatory", obligatory);
+    result.classList.toggle("zakat-result--below", !obligatory);
+    result.hidden = false;
+  }
+
+  function initZakatCalculator() {
+    const form = $("[data-zakat-form]");
+    if (!form) {
+      return;
+    }
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      calculateZakat(form);
+    });
+  }
+
   /* ---------- Boot ---------- */
   function init() {
     renderNavigation();
@@ -1369,6 +1436,7 @@
     initDashboard();
     initSettingsPage();
     initQuranLibrary();
+    initZakatCalculator();
 
     window.addEventListener("storage", function (event) {
       if (event.key === STORAGE_KEYS.settings) {

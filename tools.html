@@ -65,29 +65,50 @@
         </header>
 
         <section class="tools-grid" aria-label="Rahmah tools">
-          <article class="tool-card reveal" style="--reveal-delay: 60ms">
+          <article class="tool-card reveal tool-card--wide tool-card--zakat" style="--reveal-delay: 60ms">
             <div class="tool-card__top">
               <span class="tool-card__index">01 / Finance</span>
-              <span class="tag">Phase 2</span>
-            </div>
-            <div class="tool-card__art" aria-hidden="true">
-              <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="60" cy="23" r="3.5"/>
-                <path d="M60 26.5v9M28 38h64M60 38v52M47 90h26M53 99h14"/>
-                <path d="m28 38-11 28h22L28 38ZM92 38 81 66h22L92 38Z"/>
-                <path d="M17 66a11 11 0 0 0 22 0M81 66a11 11 0 0 0 22 0"/>
-                <path d="M20 20h8M92 20h8M24 20v6M96 20v6"/>
-              </svg>
+              <span class="tag tag--accent">Phase 3</span>
             </div>
             <h2 class="tool-card__title">Zakat Calculator</h2>
-            <p class="tool-card__copy">A calm, guided way to work out your annual zakat — with the nisab and your assets made clear.</p>
-            <ul class="tool-card__features">
-              <li>Gold &amp; silver</li>
-              <li>Cash &amp; savings</li>
-              <li>Investments</li>
-            </ul>
+            <p class="tool-card__copy">A calm, guided way to work out your annual zakat — with the nisab and your assets made clear. Gold and silver use static Phase 3 USD rates; confirm current market value for precise zakat.</p>
+
+            <form class="tool-form" data-zakat-form novalidate>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="zakat-cash">Cash &amp; savings (USD)</label>
+                  <input class="input" id="zakat-cash" name="cash" type="number" inputmode="decimal" min="0" step="0.01" value="0" placeholder="0.00" autocomplete="off">
+                </div>
+                <div class="field">
+                  <label for="zakat-investments">Investments (USD)</label>
+                  <input class="input" id="zakat-investments" name="investments" type="number" inputmode="decimal" min="0" step="0.01" value="0" placeholder="0.00" autocomplete="off">
+                </div>
+                <div class="field">
+                  <label for="zakat-gold">Gold (grams)</label>
+                  <input class="input" id="zakat-gold" name="gold" type="number" inputmode="decimal" min="0" step="0.01" value="0" placeholder="0.00" autocomplete="off">
+                </div>
+                <div class="field">
+                  <label for="zakat-silver">Silver (grams)</label>
+                  <input class="input" id="zakat-silver" name="silver" type="number" inputmode="decimal" min="0" step="0.01" value="0" placeholder="0.00" autocomplete="off">
+                </div>
+              </div>
+              <div class="form-actions">
+                <button class="btn btn--primary" type="submit">Calculate Zakat</button>
+              </div>
+
+              <div class="zakat-result" data-zakat-result role="status" aria-live="polite" hidden>
+                <div class="zakat-result__grid">
+                  <div><span>Total assets</span><strong data-zakat-total>$0.00</strong></div>
+                  <div><span>Nisab</span><strong>$5,000.00</strong></div>
+                  <div><span>Zakat due (2.5%)</span><strong data-zakat-due>$0.00</strong></div>
+                </div>
+                <p class="zakat-result__message" data-zakat-message></p>
+                <p class="zakat-result__note">Estimated total includes gold value <span data-zakat-gold-value>$0.00</span> and silver value <span data-zakat-silver-value>$0.00</span>. Static Nisab: $5,000.00 USD; static rates: gold $60/gram, silver $0.75/gram. Consult a scholar for precise calculation.</p>
+              </div>
+            </form>
+
             <div class="tool-card__foot">
-              <span class="tool-status"><span class="status-dot" aria-hidden="true"></span>In development</span>
+              <span class="tool-status"><span class="status-dot" aria-hidden="true"></span>Ready</span>
               <span class="tool-card__glyph" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                   <path d="M5 12h14M13 6l6 6-6 6"/>

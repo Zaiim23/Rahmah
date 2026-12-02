@@ -2301,6 +2301,14 @@ html[data-theme="dark"] .theme-switch__thumb {
   gap: 16px;
 }
 
+.tool-card--wide {
+  grid-column: 1 / -1;
+}
+
+.tool-form {
+  margin-top: 18px;
+}
+
 .tool-card {
   position: relative;
   display: flex;
@@ -2388,6 +2396,58 @@ html[data-theme="dark"] .theme-switch__thumb {
   color: var(--muted);
   font-size: 11.5px;
   line-height: 1.65;
+}
+
+.zakat-result {
+  margin-top: 18px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-soft);
+}
+
+.zakat-result--obligatory {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.zakat-result__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.zakat-result__grid span {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.zakat-result__grid strong {
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.zakat-result__message {
+  margin-top: 14px;
+  color: var(--text-soft);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.zakat-result__note {
+  margin-top: 10px;
+  color: var(--faint);
+  font-size: 10.5px;
+  line-height: 1.6;
 }
 
 .tool-card__features {
@@ -4237,6 +4297,10 @@ body.has-audio-player .toast {
 @media (max-width: 620px) {
   .page {
     padding: 24px 16px 36px;
+  }
+
+  .zakat-result__grid {
+    grid-template-columns: 1fr;
   }
 
   .page-footer {
