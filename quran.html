@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Qur’an · Rahmah</title>
+  <meta name="description" content="Browse the Qur’an by surah. The full mushaf, translations and recitation arrive in Phase 2 of Rahmah.">
+  <meta name="theme-color" content="#0B1315">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem('rahmah:theme');
+        document.documentElement.setAttribute('data-theme', stored === 'light' ? 'light' : 'dark');
+      } catch (error) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+  <script src="js/api.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body data-page="quran">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="app">
+    <aside class="sidebar" data-sidebar></aside>
+
+    <div class="app__main">
+      <header class="mobile-bar">
+        <a class="brand brand--compact" href="index.html" aria-label="Rahmah — home">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <rect x="7.5" y="7.5" width="17" height="17" stroke="currentColor" stroke-width="1.1"/>
+              <rect x="7.5" y="7.5" width="17" height="17" transform="rotate(45 16 16)" stroke="currentColor" stroke-width="1.1"/>
+              <circle cx="16" cy="16" r="2.2" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="brand__word">Rahmah</span>
+        </a>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to light mode">
+          <span data-theme-icon>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"/>
+            </svg>
+          </span>
+        </button>
+      </header>
+
+      <main id="main" class="page">
+        <header class="page-head reveal">
+          <div class="page-head__lead">
+            <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span>The library</p>
+            <h1 class="page-title">The <em>Qur’an.</em></h1>
+          </div>
+          <div class="page-head__aside">
+            <p class="page-head__arabic" lang="ar" dir="rtl">القرآن الكريم</p>
+            <p class="page-head__sub">114 surahs · 6,236 ayat</p>
+          </div>
+        </header>
+
+        <section class="library-toolbar reveal" style="--reveal-delay: 60ms" aria-label="Search and filter surahs">
+          <div class="search-bar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/>
+              <path d="m16.5 16.5 4 4"/>
+            </svg>
+            <label class="sr-only" for="surah-search">Search surahs</label>
+            <input id="surah-search" type="search" placeholder="Search by name, number or meaning…" autocomplete="off" spellcheck="false" data-surah-search>
+            <button class="search-clear" type="button" data-search-clear aria-label="Clear search" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="m6 6 12 12M18 6 6 18"/>
+              </svg>
+            </button>
+            <kbd class="kbd" aria-hidden="true">/</kbd>
+          </div>
+          <div class="filter-row">
+            <div class="chips" role="group" aria-label="Filter by revelation place">
+              <button class="chip is-active" type="button" data-surah-filter="all" aria-pressed="true">All</button>
+              <button class="chip" type="button" data-surah-filter="Meccan" aria-pressed="false">Meccan</button>
+              <button class="chip" type="button" data-surah-filter="Medinan" aria-pressed="false">Medinan</button>
+            </div>
+            <p class="result-count" data-surah-count aria-live="polite">Showing 12 surahs</p>
+          </div>
+        </section>
+
+        <section class="surah-section reveal" style="--reveal-delay: 100ms" aria-labelledby="surah-grid-title">
+          <div class="section-head section-head--tight">
+            <h2 id="surah-grid-title">A place to begin</h2>
+            <p>Curated for Phase 1 · Full index in Phase 2</p>
+          </div>
+
+          <div class="surah-grid" data-surah-grid>
+            <article class="surah-card" data-surah data-number="1" data-name="Al-Fatihah" data-arabic="الفاتحة" data-meaning="The Opening" data-revelation="Meccan">
+              <div class="surah-card__top">
+                <span class="surah-card__number">01</span>
+                <span class="tag tag--quiet">Meccan</span>
+              </div>
+              <div class="surah-card__title">
+                <h3>Al-Fatihah</h3>
+                <p class="surah-card__arabic" lang="ar" dir="rtl">الفاتحة</p>
+              </div>
+              <p class="surah-card__meaning">The Opening</p>
+              <div class="surah-card__meta"><span>7 ayat</span><span>Juz 1</span></div>
+            </article>
+
+            <article class="surah-card" data-surah data-number="2" data-name="Al-Baqarah" data-arabic="البقرة" data-meaning="The Cow" data-revelation="Medinan">
+              <div class="surah-card__top">
+                <span class="surah-card__number">02</span>
+                <span class="tag tag--quiet">Medinan</span>
+              </div>
+              <div class="surah-card__title">
+                <h3>Al-Baqarah</h3>
+                <p class="surah-card__arabic" lang="ar" dir="rtl">البقرة</p>
+              </div>
+              <p class="surah-card__meaning">The Cow</p>
+              <div class="surah-card__meta"><span>286 ayat</span><span>Juz 1–3</span></div>
+            </article>
+
+            <article class="surah-card" data-surah data-number="3" data-name="Ali 'Imran" data-arabic="آل عمران" data-meaning="The Family of Imran" data-revelation="Medinan">
+              <div class="surah-card__top">
+                <span class="surah-card__number">03</span>
+                <span class="tag tag--quiet">Medinan</span>
+              </div>
+              <div class="surah-card__title">
+                <h3>Ali ‘Imran</h3>
+                <p class="surah-card__arabic" lang="ar" dir="rtl">آل عمران</p>
+              </div>
+              <p class="surah-card__meaning">The Family of Imran</p>
+              <div class="surah-card__meta"><span>200 ayat</span><span>Juz 3–4</span></div>
+            </article>
+
+            <article class="surah-card" data-surah data-number="18" data-name="Al-Kahf" data-arabic="الكهف" data-meaning="The Cave" data-revelation="Meccan">
+              <div class="surah-card__top">
+                <span class="surah-card__number">18</span>
+                <span class="tag tag--quiet">Meccan</span>
+              </div>
+              <div class="surah-card__title">
+                <h3>Al-Kahf</h3>
+                <p class="surah-card__arabic" lang="ar" dir="rtl">الكهف</p>
+              </div>
+              <p class="surah-card__meaning">The Cave</p>
+              <div class="surah-card__meta"><span>110 ayat</span><span>Juz 15–16</span></div>
+            </article>
+
+            <article class="surah-card" data-surah data-number="19" data-name="Maryam" data-arabic="مريم" data-meaning="Mary" data-revelation="Meccan">
+              <div class="surah-card__top">
+                <span class="surah-card__number">19</span>
+                <span class="tag tag--quiet">Meccan</span>
+              </div>
+              <div class="surah-card__title">
+                <h3>Maryam</h3>
+                <p class="surah-card__arabic" lang="ar" dir="rtl">مريم</p>
+              </div>
+              <p class="surah-card__meaning">Mary</p>
+              <div class="surah-card__meta"><span>98 ayat</span><span>Juz 16</span></div>
+            </article>
+
+            <article class="surah-card" data-surah data-number="20" data-name="Ta-Ha" data-arabic="طه" data-meaning="Ta-Ha" data-revelation="Meccan">
+              <div class="surah-card__top">
+                <span class="surah-card__number">20</span>
+                <span class="tag tag--quiet">Meccan</span>
+              </div>
+              <div class="surah-card__title">
+                <h3>Ta-Ha</h3>
+                <p class="surah-card__arabic" lang="ar" dir="rtl">طه</p>
+              </div>
+              <p class="surah-card__meaning">Ta-Ha</p>
+              <div class="surah-card__meta"><span>135 ayat</span><span>Juz 16</span></div>
+            </article>
+
+            <article class="surah-card" data-surah data-number="36" data-name="Ya-Sin" data-arabic="يس" data-meaning="Ya Sin" data-revelation="Meccan">
+              <div class="surah-card__top">
+                <span class="surah-card__number">36</span>
+                <span class="tag tag--quiet">Meccan</span>
+              </div>
+              <div class="surah-card__title">
+                <h3>Ya-Sin</h3>
+                <p class="surah-card__arabic" lang="ar" dir="rtl">يس</p>
+              </div>
+              <p class="surah-card__meaning">Ya Sin</p>
+              <div class="surah-card__meta"><span>83 ayat</span><span>Juz 22–23</span></div>
+            </article>
+
+            <article class="surah-card" data-surah data-number="55" data-name="Ar-Rahman" data-arabic="الرحمن" data-meaning="The Most Merciful" data-revelation="Medinan">
+              <div class="surah-card__top">
+                <span class="surah-card__number">55</span>
+                <span class="tag tag--quiet">Medinan</span>
+              </div>
+              <div class="surah-card__title">
+                <h3>Ar-Rahman</h3>
+                <p class="surah-card__arabic" lang="ar" dir="rtl">الرحمن</p>
+              </div>
+              <p class="surah-card__meaning">The Most Merciful</p>
+              <div class="surah-card__meta"><span>78 ayat</span><span>Juz 27</span></div>
+            </article>
+
+            <article class="surah-card" data-surah data-number="56" data-name="Al-Waqi'ah" data-arabic="الواقعة" data-meaning="The Inevitable" data-revelation="Meccan">
+              <div class="surah-card__top">
+                <span class="surah-card__number">56</span>
+                <span class="tag tag--quiet">Meccan</span>
+              </div>
+              <div class="surah-card__title">
+                <h3>Al-Waqi‘ah</h3>
+                <p class="surah-card__arabic" lang="ar" dir="rtl">الواقعة</p>
+              </div>
+              <p class="surah-card__meaning">The Inevitable</p>
+              <div class="surah-card__meta"><span>96 ayat</span><span>Juz 27</span></div>
+            </article>
+
+            <article class="surah-card" data-surah data-number="67" data-name="Al-Mulk" data-arabic="الملك" data-meaning="The Sovereignty" data-revelation="Meccan">
+              <div class="surah-card__top">
+                <span class="surah-card__number">67</span>
+                <span class="tag tag--quiet">Meccan</span>
+              </div>
+              <div class="surah-card__title">
+                <h3>Al-Mulk</h3>
+                <p class="surah-card__arabic" lang="ar" dir="rtl">الملك</p>
+              </div>
+              <p class="surah-card__meaning">The Sovereignty</p>
+              <div class="surah-card__meta"><span>30 ayat</span><span>Juz 29</span></div>
+            </article>
+
+            <article class="surah-card" data-surah data-number="94" data-name="Ash-Sharh" data-arabic="الشرح" data-meaning="The Relief" data-revelation="Meccan">
+              <div class="surah-card__top">
+                <span class="surah-card__number">94</span>
+                <span class="tag tag--quiet">Meccan</span>
+              </div>
+              <div class="surah-card__title">
+                <h3>Ash-Sharh</h3>
+                <p class="surah-card__arabic" lang="ar" dir="rtl">الشرح</p>
+              </div>
+              <p class="surah-card__meaning">The Relief</p>
+              <div class="surah-card__meta"><span>8 ayat</span><span>Juz 30</span></div>
+            </article>
+
+            <article class="surah-card" data-surah data-number="112" data-name="Al-Ikhlas" data-arabic="الإخلاص" data-meaning="Sincerity" data-revelation="Meccan">
+              <div class="surah-card__top">
+                <span class="surah-card__number">112</span>
+                <span class="tag tag--quiet">Meccan</span>
+              </div>
+              <div class="surah-card__title">
+                <h3>Al-Ikhlas</h3>
+                <p class="surah-card__arabic" lang="ar" dir="rtl">الإخلاص</p>
+              </div>
+              <p class="surah-card__meaning">Sincerity</p>
+              <div class="surah-card__meta"><span>4 ayat</span><span>Juz 30</span></div>
+            </article>
+          </div>
+
+          <div class="empty-state" data-surah-empty hidden>
+            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">
+              <rect x="7" y="7" width="18" height="18"/>
+              <rect x="7" y="7" width="18" height="18" transform="rotate(45 16 16)"/>
+            </svg>
+            <h2>No surahs found</h2>
+            <p>Try a different name, number or revelation place.</p>
+            <button class="btn btn--ghost" type="button" data-search-reset>Clear search</button>
+          </div>
+        </section>
+
+        <aside class="phase-note reveal" style="--reveal-delay: 160ms">
+          <span class="phase-note__mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1">
+              <rect x="7" y="7" width="18" height="18"/>
+              <rect x="7" y="7" width="18" height="18" transform="rotate(45 16 16)"/>
+            </svg>
+          </span>
+          <div class="phase-note__body">
+            <p class="eyebrow">Phase 2</p>
+            <h2>The complete mushaf is on its way.</h2>
+            <p>All 114 surahs, translations, recitation and bookmarks will live here. For now, a curated shelf to set the tone.</p>
+          </div>
+          <span class="tag tag--accent">In development</span>
+        </aside>
+      </main>
+
+      <footer class="page-footer">
+        <p>© <span data-year>2026</span> Rahmah. A quiet space for daily practice.</p>
+        <p class="page-footer__meta">Phase 1 · Prayer times by <a href="https://aladhan.com" target="_blank" rel="noopener">AlAdhan</a></p>
+      </footer>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" data-bottom-nav aria-label="Mobile primary"></nav>
+  <div class="toast" data-toast role="status" aria-live="polite"></div>
+</body>
+</html>

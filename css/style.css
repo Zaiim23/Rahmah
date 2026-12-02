@@ -1,0 +1,43 @@
+/* Rahmah — base scaffold. Full design system lands in the next commit. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: #0b1315;
+  color: #f2eee6;
+  font-family: "Inter", system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 12px 16px;
+  background: #c08b5c;
+  color: #17110b;
+}
+
+.skip-link:focus {
+  left: 16px;
+  top: 16px;
+}
