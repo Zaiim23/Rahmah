@@ -901,6 +901,7 @@
   /* ---------- Dashboard ---------- */
   let dashboardTimer = null;
   let dashboardLoadToken = 0;
+  let dailyAyahToken = 0;
 
   function setDashboardLoading(hero) {
     hero.setAttribute("aria-busy", "true");
@@ -1217,7 +1218,113 @@
     }
   }
 
+  /* ---------- Daily ayah ---------- */
+  function setAyahStatus(card, message) {
+    const element = $("[data-ayah-status]", card);
+    if (element) {
+      element.textContent = message;
+    }
+  }
+
+  function setAyahLoading(card) {
+    card.setAttribute("aria-busy", "true");
+    $("[data-ayah-content]", card).hidden = true;
+    $("[data-ayah-error]", card).hidden = true;
+    $("[data-ayah-loading]", card).hidden = false;
+    setAyahStatus(card, "Fetching a verse…");
+  }
+
+  function renderDailyAyah(card, ayah) {
+    $("[data-ayah-arabic]", card).textContent = ayah.arabic;
+    $("[data-ayah-translation]", card).textContent = ayah.english;
+    $("[data-ayah-reference]", card).textContent = ayah.reference;
+    $("[data-ayah-index]", card).textContent = String(ayah.chapterNumber);
+
+    const reflection = $("[data-ayah-reflection]", card);
+    if (reflection) {
+      reflection.textContent =
+        ayah.chapterName +
+        " · " +
+        ayah.translationName +
+        " · " +
+        ayah.verseKey;
+    }
+
+    const link = $("[data-ayah-link]", card);
+    if (link) {
+      link.setAttribute(
+        "href",
+        "surah.html?surah=" + encodeURIComponent(ayah.chapterNumber)
+      );
+    }
+
+    $("[data-ayah-content]", card).hidden = false;
+    $("[data-ayah-loading]", card).hidden = true;
+    $("[data-ayah-error]", card).hidden = true;
+    card.removeAttribute("aria-busy");
+    setAyahStatus(card, "Verse loaded: " + ayah.reference + ".");
+  }
+
+  function renderAyahError(card, message) {
+    $("[data-ayah-content]", card).hidden = true;
+    $("[data-ayah-loading]", card).hidden = true;
+    $("[data-ayah-error]", card).hidden = false;
+    const copy = card.querySelector(".ayah-card__error-copy");
+    if (copy) {
+      copy.textContent = message;
+    }
+    card.removeAttribute("aria-busy");
+    setAyahStatus(card, "The verse could not be loaded.");
+  }
+
+  async function loadDailyAyah() {
+    const card = $("[data-daily-ayah]");
+    if (!card) {
+      return;
+    }
+
+    if (!window.RahmahAPI || !window.RahmahAPI.getRandomAyah) {
+      renderAyahError(card, "The Qur’an service did not load. Refresh the page and try again.");
+      return;
+    }
+
+    const token = dailyAyahToken + 1;
+    dailyAyahToken = token;
+    setAyahLoading(card);
+
+    try {
+      const ayah = await window.RahmahAPI.getRandomAyah();
+      if (token !== dailyAyahToken) {
+        return;
+      }
+      renderDailyAyah(card, ayah);
+    } catch (error) {
+      if (token !== dailyAyahToken) {
+        return;
+      }
+      renderAyahError(card, "We couldn’t reach the Qur’an service. Check your connection and try again.");
+      console.warn("Rahmah daily ayah:", error);
+    }
+  }
+
+  function initDailyAyah() {
+    const card = $("[data-daily-ayah]");
+    if (!card) {
+      return;
+    }
+
+    loadDailyAyah();
+
+    document.addEventListener("click", function (event) {
+      if (event.target.closest("[data-retry-ayah]")) {
+        loadDailyAyah();
+      }
+    });
+  }
+
   function initDashboard() {
+    initDailyAyah();
+
     const hero = $("[data-prayer-hero]");
     if (!hero) {
       return;

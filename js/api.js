@@ -508,6 +508,67 @@ window.RahmahAPI = (function () {
   }
 
   /**
+   * Fetch a random verse for the Daily Ayah card. The random endpoint chooses
+   * the verse; the full Uthmani text and English translation are read from the
+   * chapter so every field is present. Required random source:
+   * /verses/random?language=en&words=true
+   *
+   * @returns {Promise<Object>}
+   */
+  async function getRandomAyah() {
+    const payload = await fetchJSON(
+      QURAN_BASE_URL + "/verses/random?language=en&words=true",
+      { label: "The Qur’an service" }
+    );
+
+    const verse = payload && payload.verse ? payload.verse : payload;
+    if (!verse || !verse.verse_key) {
+      throw new Error("The Qur’an service returned an unexpected verse.");
+    }
+
+    const verseKey = String(verse.verse_key);
+    const keyParts = verseKey.split(":");
+    const chapterNumber = Number(keyParts[0]);
+    const verseNumber = Number(keyParts[1]);
+
+    if (
+      !Number.isInteger(chapterNumber) ||
+      !Number.isInteger(verseNumber) ||
+      chapterNumber < 1 ||
+      chapterNumber > 114
+    ) {
+      throw new Error("The Qur’an service returned an invalid verse reference.");
+    }
+
+    const full = await getQuranChapter(chapterNumber);
+    const match =
+      full.verses.find(function (candidate) {
+        return candidate.key === verseKey;
+      }) ||
+      full.verses.find(function (candidate) {
+        return Number(candidate.number) === verseNumber;
+      });
+
+    if (!match || !match.arabic) {
+      throw new Error("The verse text could not be read.");
+    }
+
+    const chapterName = full.chapter.name_simple || "Surah " + chapterNumber;
+
+    return {
+      arabic: match.arabic,
+      english: match.translation || "Translation unavailable for this verse.",
+      reference: "Surah " + chapterName + " " + verseKey,
+      verseKey: verseKey,
+      chapterNumber: chapterNumber,
+      verseNumber: verseNumber,
+      chapterName: chapterName,
+      translationName: full.translationName,
+      words: Array.isArray(verse.words) ? verse.words : []
+    };
+  }
+
+  /**
    * Fetch the verse-by-verse recitation for a surah.
    *
    * @param {number|string} chapterNumber 1–114
@@ -858,6 +919,7 @@ window.RahmahAPI = (function () {
   return {
     getTimings: getTimings,
     getQuranChapter: getQuranChapter,
+    getRandomAyah: getRandomAyah,
     getQuranAudio: getQuranAudio,
     getQuranChapters: getQuranChapters,
     getHadithCollections: getHadithCollections,

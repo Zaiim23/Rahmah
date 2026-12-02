@@ -157,31 +157,35 @@
         </section>
 
         <div class="dashboard-grid">
-          <article class="card ayah-card reveal" style="--reveal-delay: 120ms">
+          <article class="card ayah-card reveal" style="--reveal-delay: 120ms" data-daily-ayah aria-busy="true">
             <div class="card__head">
               <p class="eyebrow">Daily Ayah</p>
-              <span class="tag">Ash-Sharh · 94:5–6</span>
+              <span class="tag" data-ayah-reference>—</span>
             </div>
-            <div class="ayah">
-              <p class="ayah__arabic" lang="ar" dir="rtl">
-                فَإِنَّ مَعَ الْعُسْرِ يُسْرًا<br>
-                إِنَّ مَعَ الْعُسْرِ يُسْرًا
-              </p>
-              <blockquote class="ayah__translation">
-                “For indeed, with hardship comes ease.<br>
-                Indeed, with hardship comes ease.”
-              </blockquote>
+            <div class="ayah" data-ayah-content hidden>
+              <p class="ayah__arabic" lang="ar" dir="rtl" data-ayah-arabic></p>
+              <blockquote class="ayah__translation" data-ayah-translation></blockquote>
+            </div>
+            <div class="ayah-card__loading" data-ayah-loading>
+              <span class="spinner" aria-hidden="true"></span>
+              <p>Fetching a verse…</p>
+            </div>
+            <div class="ayah-card__error" data-ayah-error role="alert" hidden>
+              <p class="ayah-card__error-title">The verse could not be loaded.</p>
+              <p class="ayah-card__error-copy">Check your connection and try again.</p>
+              <button class="btn btn--ghost" type="button" data-retry-ayah>Try again</button>
             </div>
             <div class="ayah-card__foot">
-              <p class="ayah-card__reflection">The same promise, said twice — a mercy in repetition.</p>
-              <a class="text-link" href="quran.html">
+              <p class="ayah-card__reflection" data-ayah-reflection>A verse at random — fresh each visit.</p>
+              <a class="text-link" href="quran.html" data-ayah-link>
                 Open the Qur’an
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                   <path d="M5 12h14M13 6l6 6-6 6"/>
                 </svg>
               </a>
             </div>
-            <span class="ayah-card__index" aria-hidden="true">94</span>
+            <span class="ayah-card__index" aria-hidden="true" data-ayah-index>—</span>
+            <p class="sr-only" role="status" aria-live="polite" data-ayah-status></p>
           </article>
 
           <div class="dashboard-side">
