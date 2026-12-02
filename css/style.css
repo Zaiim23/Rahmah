@@ -2398,6 +2398,10 @@ html[data-theme="dark"] .theme-switch__thumb {
   line-height: 1.65;
 }
 
+.field-grid--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .zakat-result {
   margin-top: 18px;
   padding: 18px;
@@ -2447,6 +2451,180 @@ html[data-theme="dark"] .theme-switch__thumb {
   margin-top: 10px;
   color: var(--faint);
   font-size: 10.5px;
+  line-height: 1.6;
+}
+
+.halal-loading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.halal-result {
+  margin-top: 18px;
+  padding: 18px;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+}
+
+.halal-result__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.halal-result h3 {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.halal-result__copy {
+  margin-top: 6px;
+  color: var(--text-soft);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.halal-result__meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.halal-result__meta dt {
+  margin-bottom: 3px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.halal-result__meta dd {
+  color: var(--text);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.halal-result__note {
+  margin-top: 12px;
+  color: var(--faint);
+  font-size: 10.5px;
+  line-height: 1.6;
+}
+
+.qibla-compass {
+  position: relative;
+  width: min(100%, 320px);
+  aspect-ratio: 1;
+  margin: 18px auto 14px;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.qibla-compass__ring {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--bg-soft), transparent 70%),
+    var(--surface);
+}
+
+.qibla-compass__dial {
+  position: absolute;
+  inset: 22px;
+  border: 1px dashed var(--border-soft);
+  border-radius: 50%;
+}
+
+.qibla-compass__direction {
+  position: absolute;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.qibla-compass__n { top: 9px; left: 50%; transform: translateX(-50%); }
+.qibla-compass__e { top: 50%; right: 10px; transform: translateY(-50%); }
+.qibla-compass__s { bottom: 9px; left: 50%; transform: translateX(-50%); }
+.qibla-compass__w { top: 50%; left: 10px; transform: translateY(-50%); }
+
+.qibla-compass__needle {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  color: var(--accent);
+  transform: rotate(calc(var(--qibla-bearing, 0deg) - var(--device-heading, 0deg)));
+  transform-origin: 50% 50%;
+  transition: transform 0.18s var(--ease);
+}
+
+.qibla-compass__needle svg {
+  width: 100%;
+  height: 100%;
+}
+
+.qibla-compass__center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: var(--text);
+}
+
+.qibla-compass__info {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.qibla-compass__info span {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.qibla-compass__info strong {
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.qibla-compass__message {
+  color: var(--muted);
+  font-size: 11.5px;
   line-height: 1.6;
 }
 
@@ -4300,6 +4478,11 @@ body.has-audio-player .toast {
   }
 
   .zakat-result__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .halal-result__meta,
+  .qibla-compass__info {
     grid-template-columns: 1fr;
   }
 

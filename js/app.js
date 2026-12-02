@@ -597,9 +597,225 @@
     const normalized = (bearing + 360) % 360;
     const directions = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
     const direction = directions[Math.round(normalized / 45) % 8];
+    const rounded = Math.round(normalized);
+    const location = settings.cityLabel || "Copenhagen, Denmark";
 
     $$("[data-qibla]").forEach(function (element) {
-      element.textContent = Math.round(normalized) + "° " + direction;
+      element.textContent = rounded + "° " + direction;
+    });
+
+    qiblaBearingValue = normalized;
+
+    $$("[data-qibla-compass]").forEach(function (compass) {
+      const root = compass.parentElement || compass;
+      compass.style.setProperty("--qibla-bearing", normalized + "deg");
+      const bearingElement = root.querySelector("[data-qibla-bearing]");
+      const directionElement = root.querySelector("[data-qibla-direction]");
+      const locationElement = root.querySelector("[data-qibla-location]");
+      if (bearingElement) {
+        bearingElement.textContent = rounded + "°";
+      }
+      if (directionElement) {
+        directionElement.textContent = direction;
+      }
+      if (locationElement) {
+        locationElement.textContent = location;
+      }
+      compass.setAttribute(
+        "aria-label",
+        "Qibla compass, " + rounded + " degrees " + direction + " from " + location
+      );
+    });
+
+    applyQiblaCompass();
+  }
+
+  let qiblaBearingValue = 0;
+  let deviceHeadingValue = 0;
+  let hasOrientation = false;
+
+  function applyQiblaCompass() {
+    $$("[data-qibla-compass]").forEach(function (compass) {
+      compass.style.setProperty("--qibla-bearing", qiblaBearingValue + "deg");
+      compass.style.setProperty(
+        "--device-heading",
+        hasOrientation ? deviceHeadingValue + "deg" : "0deg"
+      );
+      compass.setAttribute(
+        "data-has-orientation",
+        hasOrientation ? "true" : "false"
+      );
+    });
+  }
+
+  /* ---------- Qibla compass ---------- */
+  function initQiblaCompass() {
+    const compass = $("[data-qibla-compass]");
+    if (!compass) {
+      return;
+    }
+
+    const root = compass.parentElement || compass;
+    const message = root.querySelector("[data-qibla-message]");
+    const enableButton = root.querySelector("[data-qibla-enable-orientation]");
+    const supported =
+      Boolean(window.DeviceOrientationEvent) || "ondeviceorientation" in window;
+    const orientationFallback =
+      "Device orientation isn’t available. The needle still shows the calculated Qibla bearing from north.";
+    let orientationListenerAdded = false;
+
+    function onOrientation(event) {
+      let heading = null;
+
+      if (typeof event.webkitCompassHeading === "number") {
+        heading = event.webkitCompassHeading;
+      } else if (typeof event.alpha === "number") {
+        heading = event.alpha;
+      }
+
+      if (heading === null || !Number.isFinite(heading)) {
+        hasOrientation = false;
+        applyQiblaCompass();
+        if (message) {
+          message.textContent = orientationFallback;
+        }
+        return;
+      }
+
+      hasOrientation = true;
+      deviceHeadingValue = (heading + 360) % 360;
+      applyQiblaCompass();
+      if (message) {
+        message.textContent =
+          "Device orientation active. Turn your phone toward the needle; Qibla bearing stays " +
+          Math.round(qiblaBearingValue) +
+          "°.";
+      }
+    }
+
+    function addOrientationListener() {
+      if (orientationListenerAdded) {
+        return;
+      }
+      window.addEventListener("deviceorientation", onOrientation);
+      orientationListenerAdded = true;
+    }
+
+    if (!supported) {
+      if (message) {
+        message.textContent = orientationFallback;
+      }
+      renderQibla(getSettings());
+      return;
+    }
+
+    if (
+      window.DeviceOrientationEvent &&
+      typeof window.DeviceOrientationEvent.requestPermission === "function"
+    ) {
+      if (enableButton) {
+        enableButton.hidden = false;
+        enableButton.addEventListener("click", async function () {
+          try {
+            const permission = await window.DeviceOrientationEvent.requestPermission();
+            if (permission === "granted") {
+              addOrientationListener();
+              enableButton.hidden = true;
+              if (message) {
+                message.textContent = "Device orientation enabled. Turn your phone toward the needle.";
+              }
+            } else if (message) {
+              message.textContent = orientationFallback;
+            }
+          } catch (error) {
+            if (message) {
+              message.textContent = orientationFallback;
+            }
+          }
+        });
+      }
+
+      if (message) {
+        message.textContent =
+          "Tap enable device orientation for live rotation. The needle already shows the calculated Qibla bearing.";
+      }
+    } else {
+      addOrientationListener();
+      if (message) {
+        message.textContent =
+          "Needle shows calculated Qibla. Turn your phone; live rotation appears when device orientation data arrives.";
+      }
+    }
+
+    renderQibla(getSettings());
+  }
+
+  /* ---------- Halal scanner ---------- */
+  let halalTimer = 0;
+
+  function scanHalal(form) {
+    if (!form.reportValidity()) {
+      return;
+    }
+
+    const barcodeInput = form.querySelector('[name="barcode"]');
+    const barcode = barcodeInput ? barcodeInput.value.trim() : "";
+    const button = $("[data-halal-check]", form);
+    const loading = $("[data-halal-loading]", form);
+    const result = $("[data-halal-result]", form);
+
+    if (!loading || !result) {
+      return;
+    }
+
+    if (halalTimer) {
+      window.clearTimeout(halalTimer);
+    }
+
+    result.hidden = true;
+    loading.hidden = false;
+    if (button) {
+      button.disabled = true;
+    }
+
+    halalTimer = window.setTimeout(function () {
+      loading.hidden = true;
+      result.hidden = false;
+      if (button) {
+        button.disabled = false;
+      }
+
+      const product = result.querySelector("[data-halal-product]");
+      const statusTag = result.querySelector("[data-halal-status]");
+      const statusText = result.querySelector("[data-halal-status-text]");
+      const barcodeElement = result.querySelector("[data-halal-barcode]");
+
+      if (product) {
+        product.textContent = "Product: Chocolate Bar";
+      }
+      if (statusTag) {
+        statusTag.textContent = "Halal";
+      }
+      if (statusText) {
+        statusText.textContent = "Halal";
+      }
+      if (barcodeElement) {
+        barcodeElement.textContent = barcode || "—";
+      }
+
+      halalTimer = 0;
+    }, 1500);
+  }
+
+  function initHalalScanner() {
+    const form = $("[data-halal-form]");
+    if (!form) {
+      return;
+    }
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      scanHalal(form);
     });
   }
 
@@ -1437,6 +1653,8 @@
     initSettingsPage();
     initQuranLibrary();
     initZakatCalculator();
+    initHalalScanner();
+    initQiblaCompass();
 
     window.addEventListener("storage", function (event) {
       if (event.key === STORAGE_KEYS.settings) {

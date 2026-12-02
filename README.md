@@ -17,18 +17,18 @@ This is the first working phase of Rahmah. The shell, design system, theming, pr
 | Area | Included |
 | --- | --- |
 | **Shared shell** | Desktop sidebar, mobile bottom navigation, active-page states, skip link, live year |
-| **Dashboard** | Next prayer, live countdown, six-prayer rail, Hijri and Gregorian dates, qibla bearing, daily ayah, explore links |
+| **Dashboard** | Next prayer, live countdown, six-prayer rail, Hijri and Gregorian dates, qibla bearing, random Daily Ayah, explore links |
 | **Prayer data** | AlAdhan API, location-aware times, timezone-safe countdown, localStorage cache, offline fallback, tomorrow's Fajr after Isha |
 | **Qur'an** | 12 curated surah cards, search by name/number/meaning, Meccan/Medinan filter, `/` focus shortcut; live reader in Phase 2 below |
 | **Hadith** | Phase 1 preview; live random-narration reader in Phase 2 below |
-| **Tools** | Zakat, halal, and qibla cards as a Phase 1 preview |
+| **Tools** | Zakat, halal, and qibla shipped in Phase 3; see below |
 | **Settings** | Location presets, geolocation, calculation method, Asr school, 12/24-hour time, theme, restore defaults |
 | **Theming** | Seamless dark/light switch, CSS variables, localStorage persistence, no flash on load, cross-tab sync |
 | **Accessibility** | Skip link, landmarks, focus styles, ARIA labels, WCAG AA contrast in both themes |
 
 ### Phase 1 boundaries
 
-- The Tools page presents **designed placeholders**; the calculators and compass are Phase 2.
+- The Tools page shipped as Phase 1 previews; the Phase 3 tools are below.
 - Prayer times require a network connection on the first visit. After that, the last successful response is kept in `localStorage` and shown with an offline note if the API cannot be reached.
 - There is no service worker yet, so the app shell itself is not cached for offline use.
 
@@ -57,6 +57,35 @@ This is the first working phase of Rahmah. The shell, design system, theming, pr
 
 ---
 
+## Phase 3 · Tools & Dashboard
+
+### Daily Ayah
+
+- `js/app.js` calls `window.RahmahAPI.getRandomAyah()`.
+- `getRandomAyah()` first uses `https://api.quran.com/api/v4/verses/random?language=en&words=true`, then reads the full Uthmani Arabic text and English translation for that verse from `verses/by_chapter`. Translation `131` is used when present, otherwise `20`.
+- The Daily Ayah card renders Arabic, English, `Surah {name} {chapter}:{verse}` reference, translation source, loading spinner, error/retry, and a link to the surah reader.
+
+### Zakat calculator
+
+- Functional form on `tools.html`; `js/app.js` calculates on submit.
+- Inputs: **Cash & savings (USD)**, **Investments (USD)**, **Gold (grams)**, **Silver (grams)**.
+- **Phase 3 static values:** Nisab `$5,000.00 USD`, Zakat rate `2.5%`, gold `$60/gram`, silver `$0.75/gram`. Total assets = cash + investments + gold value + silver value.
+- If total assets are strictly above Nisab, Zakat due = `total × 0.025`; otherwise `$0.00` and “Zakat is not obligatory.” Results are estimates — consult a scholar and current market prices for precise zakat.
+
+### Halal scanner
+
+- Clean barcode input + **Scan / Check** UI.
+- Phase 3 simulation: `1.5s` loading spinner, then dummy `Product: Chocolate Bar` + `Status: Halal` result card. No live barcode database is wired up yet.
+
+### Qibla compass
+
+- Circular compass with a needle pointing to Qibla.
+- Qibla bearing is calculated locally from saved location; Kaaba `21.4225, 39.8262`.
+- If `window.DeviceOrientationEvent` is available, `deviceorientation` rotates the needle. `webkitCompassHeading` and `alpha` are supported; on iOS, a permission button calls `DeviceOrientationEvent.requestPermission`.
+- Fallback message when device orientation isn’t available; the calculated Qibla bearing still works.
+
+---
+
 ## Run locally
 
 No install or build step is required.
@@ -82,7 +111,7 @@ Rahmah/
 ├── quran.html          # Curated surah library with search and filter
 ├── surah.html          # Full surah reader: Arabic, translation, recitation
 ├── hadith.html         # Live random-narration reader + collection index
-├── tools.html          # Zakat, halal, and qibla preview cards
+├── tools.html          # Zakat calculator, simulated halal scanner, qibla compass
 ├── settings.html       # Location, calculation, time format, theme
 ├── css/
 │   └── style.css       # Tokens, themes, layout, components, responsive rules
@@ -171,7 +200,7 @@ The pages share one shell. Navigation is injected into `<aside data-sidebar>` an
 
 - **Qur'an:** last-read position, verse search, transliteration, bookmarks, and additional reciters
 - **Hadith:** searchable chapter readers, narrator notes, and chapter navigation
-- **Tools:** working zakat calculator, halal ingredient reference, and a live qibla compass
+- **Tools:** live barcode database for halal checks, additional calculators, and planned helpers
 - **Prayer:** monthly timetable, adhan notifications, and additional calculation conventions
 - **Platform:** service worker for an offline-first shell, installable PWA, and saved location profiles
 - **Quality:** automated checks for links, accessibility, and API failure states

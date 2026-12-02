@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tools · Rahmah</title>
-  <meta name="description" content="Practical tools for everyday Muslim life — a zakat calculator, halal scanner and qibla compass, arriving in Phase 2 of Rahmah.">
+  <meta name="description" content="Practical tools for everyday Muslim life — a zakat calculator, halal scanner and qibla compass.">
   <meta name="theme-color" content="#0B1315">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -117,28 +117,47 @@
             </div>
           </article>
 
-          <article class="tool-card reveal" style="--reveal-delay: 110ms">
+          <article class="tool-card reveal tool-card--wide tool-card--halal" style="--reveal-delay: 110ms">
             <div class="tool-card__top">
               <span class="tool-card__index">02 / Everyday</span>
-              <span class="tag">Phase 2</span>
-            </div>
-            <div class="tool-card__art" aria-hidden="true">
-              <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M22 42V26a4 4 0 0 1 4-4h16M78 22h16a4 4 0 0 1 4 4v16M98 78v16a4 4 0 0 1-4 4H78M42 98H26a4 4 0 0 1-4-4V78"/>
-                <path d="M42 47v26M50 47v26M58 47v26M66 47v26M74 47v26M78 47v26"/>
-                <path d="M48 82h24M60 70v24" stroke-dasharray="2 3"/>
-                <path d="m47 86 8 8 18-18" stroke-width="1.4"/>
-              </svg>
+              <span class="tag tag--accent">Phase 3</span>
             </div>
             <h2 class="tool-card__title">Halal Scanner</h2>
-            <p class="tool-card__copy">Check an ingredient list or barcode against trusted references before it reaches your table.</p>
-            <ul class="tool-card__features">
-              <li>Ingredient lists</li>
-              <li>Barcode lookup</li>
-              <li>Saved scans</li>
-            </ul>
+            <p class="tool-card__copy">Enter a barcode and check it against your product references. This Phase 3 interface uses a simulated result while the trusted barcode database is connected separately.</p>
+
+            <form class="tool-form" data-halal-form novalidate>
+              <div class="field-grid field-grid--single">
+                <div class="field">
+                  <label for="halal-barcode">Barcode</label>
+                  <input class="input" id="halal-barcode" name="barcode" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 737628064502" required>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button class="btn btn--primary" type="submit" data-halal-check>Scan / Check</button>
+              </div>
+
+              <div class="halal-loading" data-halal-loading hidden>
+                <span class="spinner" aria-hidden="true"></span>
+                <p>Checking barcode…</p>
+              </div>
+
+              <article class="halal-result" data-halal-result hidden aria-live="polite">
+                <div class="halal-result__top">
+                  <span class="tool-card__index">Result</span>
+                  <span class="tag tag--accent" data-halal-status>Halal</span>
+                </div>
+                <h3 data-halal-product>Product: Chocolate Bar</h3>
+                <p class="halal-result__copy">Status: <strong data-halal-status-text>Halal</strong></p>
+                <dl class="halal-result__meta">
+                  <div><dt>Barcode</dt><dd data-halal-barcode>—</dd></div>
+                  <div><dt>Source</dt><dd>Simulated Phase 3 check</dd></div>
+                </dl>
+                <p class="halal-result__note">No live barcode database is wired up yet. This dummy result demonstrates the complete scan flow.</p>
+              </article>
+            </form>
+
             <div class="tool-card__foot">
-              <span class="tool-status"><span class="status-dot" aria-hidden="true"></span>In development</span>
+              <span class="tool-status"><span class="status-dot" aria-hidden="true"></span>Simulated scan</span>
               <span class="tool-card__glyph" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                   <path d="M5 12h14M13 6l6 6-6 6"/>
@@ -147,31 +166,41 @@
             </div>
           </article>
 
-          <article class="tool-card reveal" style="--reveal-delay: 160ms">
+          <article class="tool-card reveal tool-card--wide tool-card--qibla" style="--reveal-delay: 160ms">
             <div class="tool-card__top">
               <span class="tool-card__index">03 / Prayer</span>
-              <span class="tag">Phase 2</span>
-            </div>
-            <div class="tool-card__art" aria-hidden="true">
-              <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="60" cy="60" r="38"/>
-                <circle cx="60" cy="60" r="29" stroke-dasharray="1 5"/>
-                <path d="M60 14v8M60 98v8M14 60h8M98 60h8"/>
-                <path d="m73 47-5.6 17.4L50 70l5.6-17.4L73 47Z"/>
-                <circle cx="60" cy="60" r="2.4" fill="currentColor" stroke="none"/>
-                <path d="M60 26l4 9H56l4-9Z" fill="currentColor" stroke="none"/>
-                <path d="M34 60l6-3v6l-6-3ZM86 60l-6-3v6l6-3Z"/>
-              </svg>
+              <span class="tag tag--accent">Phase 3</span>
             </div>
             <h2 class="tool-card__title">Qibla Compass</h2>
-            <p class="tool-card__copy">Find the direction of the Kaaba from wherever you are — grounded in your saved location.</p>
-            <ul class="tool-card__features">
-              <li>Live bearing</li>
-              <li>Kaaba distance</li>
-              <li>Offline ready</li>
-            </ul>
+            <p class="tool-card__copy">Find the direction of the Kaaba from your saved location. The needle points to Qibla; device orientation rotates it with your phone when supported.</p>
+
+            <div class="qibla-compass" data-qibla-compass role="img" aria-label="Qibla compass" style="--qibla-bearing: 0deg; --device-heading: 0deg;">
+              <span class="qibla-compass__ring" aria-hidden="true"></span>
+              <span class="qibla-compass__dial" aria-hidden="true"></span>
+              <span class="qibla-compass__direction qibla-compass__n" aria-hidden="true">N</span>
+              <span class="qibla-compass__direction qibla-compass__e" aria-hidden="true">E</span>
+              <span class="qibla-compass__direction qibla-compass__s" aria-hidden="true">S</span>
+              <span class="qibla-compass__direction qibla-compass__w" aria-hidden="true">W</span>
+              <span class="qibla-compass__needle" data-qibla-needle aria-hidden="true">
+                <svg viewBox="0 0 100 100" fill="none">
+                  <path d="M50 8 61 50H39L50 8Z" fill="currentColor" stroke="none"/>
+                  <path d="M50 50v38" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="qibla-compass__center" aria-hidden="true"></span>
+            </div>
+
+            <div class="qibla-compass__info">
+              <div><span>Qibla</span><strong data-qibla-bearing>—</strong></div>
+              <div><span>Direction</span><strong data-qibla-direction>—</strong></div>
+              <div><span>From</span><strong data-qibla-location>Copenhagen, Denmark</strong></div>
+            </div>
+
+            <p class="qibla-compass__message" data-qibla-message>Calculating Qibla from your saved location…</p>
+            <button class="btn btn--ghost" type="button" data-qibla-enable-orientation hidden>Enable device orientation</button>
+
             <div class="tool-card__foot">
-              <span class="tool-status"><span class="status-dot" aria-hidden="true"></span>In development</span>
+              <span class="tool-status"><span class="status-dot" aria-hidden="true"></span>Offline bearing</span>
               <span class="tool-card__glyph" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                   <path d="M5 12h14M13 6l6 6-6 6"/>
@@ -189,9 +218,9 @@
             </svg>
           </span>
           <div class="phase-note__body">
-            <p class="eyebrow">On the workbench</p>
-            <h2>More quiet helpers are coming.</h2>
-            <p>Tools should remove friction, not add noise. Each one will be tested carefully before it earns a place here.</p>
+            <p class="eyebrow">Phase 3</p>
+            <h2>Quiet helpers, ready to use.</h2>
+            <p>Zakat, halal, and qibla are live. The scanner is simulated for now; the compass reads your saved location and optional device orientation.</p>
             <div class="roadmap-chips" aria-label="Planned tools">
               <span class="tag tag--quiet">Tasbih counter</span>
               <span class="tag tag--quiet">Du‘a library</span>
@@ -199,13 +228,13 @@
               <span class="tag tag--quiet">Islamic calendar</span>
             </div>
           </div>
-          <span class="tag tag--accent">In development</span>
+          <span class="tag tag--accent">Live</span>
         </aside>
       </main>
 
       <footer class="page-footer">
         <p>© <span data-year>2026</span> Rahmah. A quiet space for daily practice.</p>
-        <p class="page-footer__meta">Phase 1 · Prayer times by <a href="https://aladhan.com" target="_blank" rel="noopener">AlAdhan</a></p>
+        <p class="page-footer__meta">Phase 3 · Prayer times by <a href="https://aladhan.com" target="_blank" rel="noopener">AlAdhan</a></p>
       </footer>
     </div>
   </div>
