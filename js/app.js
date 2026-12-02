@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Rahmah — application shell
+   Rahmah - application shell
    Shared state, navigation, and page-level behaviour.
    ========================================================================== */
 
@@ -171,7 +171,7 @@
     const sidebar = $("[data-sidebar]");
     if (sidebar) {
       sidebar.innerHTML =
-        '<a class="brand sidebar__brand" href="index.html" aria-label="Rahmah — home">' +
+        '<a class="brand sidebar__brand" href="index.html" aria-label="Rahmah - home">' +
           '<span class="brand__mark" aria-hidden="true">' + ICONS.star + "</span>" +
           '<span class="brand__text">' +
             '<span class="brand__word">Rahmah</span>' +
@@ -195,7 +195,7 @@
             '<span class="theme-switch__label" data-theme-label>Light mode</span>' +
             '<span class="theme-switch__track" aria-hidden="true"><span class="theme-switch__thumb"></span></span>' +
           "</button>" +
-          '<p class="sidebar__signature">Phase 1 · Foundation</p>' +
+          '<p class="sidebar__signature">Phase 4 - PWA</p>' +
         "</div>";
     }
 
@@ -281,9 +281,7 @@
     if (opts.persist) {
       try {
         localStorage.setItem(STORAGE_KEYS.theme, next);
-      } catch (error) {
-        /* The selected theme still applies for this visit. */
-      }
+      } catch (error) {}
     }
 
     syncThemeControls(next);
@@ -302,9 +300,7 @@
       if (stored === "light" || stored === "dark") {
         initial = stored;
       }
-    } catch (error) {
-      /* Use the theme already applied by the head script. */
-    }
+    } catch (error) {}
 
     applyTheme(initial, { persist: false, animate: false });
 
@@ -380,7 +376,7 @@
   function formatClock(time, timeFormat) {
     const match = /^(\d{1,2}):(\d{2})/.exec(String(time || ""));
     if (!match) {
-      return "—";
+      return "-";
     }
 
     const hours = Number(match[1]);
@@ -557,7 +553,6 @@
         element.textContent = gregorian;
       });
     } catch (error) {
-      /* Keep the existing placeholders. */
     }
 
     const hijri = getHijriParts(zone);
@@ -802,7 +797,7 @@
         statusText.textContent = "Halal";
       }
       if (barcodeElement) {
-        barcodeElement.textContent = barcode || "—";
+        barcodeElement.textContent = barcode || "-";
       }
 
       halalTimer = 0;
@@ -999,7 +994,7 @@
     function normalize(value) {
       return String(value || "")
         .toLowerCase()
-        .replace(/[’‘'`\-–—]/g, " ")
+        .replace(/[’‘'`-]/g, " ")
         .replace(/\s+/g, " ")
         .trim();
     }
@@ -1133,13 +1128,13 @@
     const rail = $("[data-prayer-rail]", hero);
 
     if (name) {
-      name.textContent = "—";
+      name.textContent = "-";
     }
     if (arabic) {
-      arabic.textContent = "—";
+      arabic.textContent = "-";
     }
     if (time) {
-      time.textContent = "—";
+      time.textContent = "-";
     }
     if (timeZone) {
       timeZone.textContent = "";
@@ -1282,10 +1277,10 @@
       name.textContent = "Unavailable";
     }
     if (arabic) {
-      arabic.textContent = "—";
+      arabic.textContent = "-";
     }
     if (time) {
-      time.textContent = "—";
+      time.textContent = "-";
     }
     if (timeZone) {
       timeZone.textContent = "";
@@ -1693,9 +1688,7 @@
     try {
       await event.prompt();
       await event.userChoice;
-    } catch (error) {
-      /* User dismissed or browser cancelled the prompt. */
-    } finally {
+    } catch (error) {} finally {
       deferredInstallPrompt = null;
       updateInstallButtons();
     }
@@ -1751,7 +1744,6 @@
     init();
   }
 
-  /* Shared surface for page modules and light debugging. */
   window.Rahmah = {
     storageKeys: STORAGE_KEYS,
     defaultSettings: DEFAULT_SETTINGS,

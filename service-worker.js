@@ -1,11 +1,11 @@
 /* ==========================================================================
-   Rahmah — service worker
+   Rahmah - service worker
    Caches the app shell, page modules, data, and fonts for offline use.
    Live prayer/Qur’an/Hadith API responses are deliberately NOT cached.
    ========================================================================== */
 
-const CACHE_NAME = "rahmah-pwa-v6";
-const CACHE_VERSION = "6";
+const CACHE_NAME = "rahmah-pwa-v7";
+const CACHE_VERSION = "7";
 
 const FONT_STYLESHEET_URL =
   "https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap";
@@ -134,7 +134,7 @@ async function networkFirstNavigation(request) {
     }
 
     return new Response(
-      "<!DOCTYPE html><html lang=\"en\"><meta charset=\"utf-8\"><title>Rahmah — offline</title><body style=\"font-family:sans-serif;background:#0B1315;color:#f2ede4;padding:2rem\"><h1>You are offline</h1><p>Open Rahmah once online to cache the app shell, or try again when connected.</p></body></html>",
+      "<!DOCTYPE html><html lang=\"en\"><meta charset=\"utf-8\"><title>Rahmah - offline</title><body style=\"font-family:sans-serif;background:#0B1315;color:#f2ede4;padding:2rem\"><h1>You are offline</h1><p>Open Rahmah once online to cache the app shell, or try again when connected.</p></body></html>",
       { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } }
     );
   }

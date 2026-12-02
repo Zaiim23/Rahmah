@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Rahmah — Qur’an reader
+   Rahmah - Qur’an reader
    Loads one surah, renders its ayat, and manages verse-by-verse recitation.
    ========================================================================== */
 
@@ -91,12 +91,12 @@
     });
 
     if (!unique.length) {
-      return "—";
+      return "-";
     }
 
     return unique[0] === unique[unique.length - 1]
       ? String(unique[0])
-      : unique[0] + "–" + unique[unique.length - 1];
+      : unique[0] + "-" + unique[unique.length - 1];
   }
 
   function formatTime(seconds) {
@@ -506,7 +506,7 @@
           '<span class="surah-pager__label">' +
           (direction === "previous" ? "Start of the Qur’an" : "End of the Qur’an") +
           "</span>" +
-          '<span class="surah-pager__name">—</span>' +
+          '<span class="surah-pager__name">-</span>' +
           "</span>"
         );
       }
@@ -636,15 +636,15 @@
       refs.reader.removeAttribute("aria-busy");
     }
 
-    setText("[data-surah-eyebrow]", "Surah —");
+    setText("[data-surah-eyebrow]", "Surah -");
     setText("[data-surah-name]", "Unavailable");
-    setText("[data-surah-arabic]", "—");
+    setText("[data-surah-arabic]", "-");
     setText("[data-surah-meaning]", "The reader could not load this surah.");
-    setText("[data-surah-revelation]", "—");
-    setText("[data-surah-verses]", "—");
-    setText("[data-surah-juz]", "—");
-    setText("[data-surah-page]", "—");
-    setText("[data-translation-label]", "—");
+    setText("[data-surah-revelation]", "-");
+    setText("[data-surah-verses]", "-");
+    setText("[data-surah-juz]", "-");
+    setText("[data-surah-page]", "-");
+    setText("[data-translation-label]", "-");
     setText(
       "[data-reader-error-message]",
       "We couldn’t reach the Qur’an service. Check your connection and try again."

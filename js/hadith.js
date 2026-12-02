@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Rahmah — Hadith library
+   Rahmah - Hadith library
    Loads live collection indexes and opens a random narration from any book.
    ========================================================================== */
 
@@ -48,7 +48,7 @@
 
   function formatCount(value) {
     const number = Number(value);
-    return Number.isFinite(number) ? number.toLocaleString("en-US") : "—";
+    return Number.isFinite(number) ? number.toLocaleString("en-US") : "-";
   }
 
   function prefersReducedMotion() {

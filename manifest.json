@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Rahmah",
   "short_name": "Rahmah",
-  "description": "A quiet, considered home for daily Islamic practice — prayer times, Qur’an, hadith, dua, and tools.",
+  "description": "Multi-page Islamic practice app: prayer times, Qur'an, hadith, dua, tools. Vanilla HTML/CSS/JS, no backend.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

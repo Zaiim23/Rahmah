@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Rahmah — Dua & Dhikr
+   Rahmah - Dua & Dhikr
    Static, curated adhkar with a persistent per-item counter.
    ========================================================================== */
 
@@ -65,9 +65,7 @@
   function saveCounts() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state.counts));
-    } catch (error) {
-      /* Counting still works for this session. */
-    }
+    } catch (error) {}
   }
 
   function getCount(id) {
@@ -224,9 +222,6 @@
     saveCounts();
 
     const card = button.closest(".dua-card");
-    const dua = state.duas.find(function (item) {
-      return item.id === id;
-    });
     const countElement = button.querySelector("[data-counter-count]");
     if (countElement) {
       countElement.textContent = String(next);

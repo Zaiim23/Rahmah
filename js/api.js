@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Rahmah — API layer
+   Rahmah - API layer
    Prayer times: AlAdhan (https://aladhan.com)
    Qur’an: Quran.com (https://quran.com)
    Hadith: Islamic Content API
@@ -114,9 +114,7 @@ window.RahmahAPI = (function () {
         })
       );
       pruneCache();
-    } catch (error) {
-      /* Storage can be full or disabled. Prayer times still work for this visit. */
-    }
+    } catch (error) {}
   }
 
   function pruneCache() {
@@ -145,9 +143,7 @@ window.RahmahAPI = (function () {
         .forEach(function (entry) {
           localStorage.removeItem(entry.key);
         });
-    } catch (error) {
-      /* Non-critical housekeeping. */
-    }
+    } catch (error) {}
   }
 
   function cacheKey(options) {
@@ -453,7 +449,7 @@ window.RahmahAPI = (function () {
   /**
    * Fetch a surah with its Uthmani text, English translation and metadata.
    *
-   * @param {number|string} chapterNumber 1–114
+   * @param {number|string} chapterNumber 1-114
    * @returns {Promise<{chapter: Object, verses: Array, translationId: number, translationName: string}>}
    */
   async function getQuranChapter(chapterNumber) {
@@ -571,7 +567,7 @@ window.RahmahAPI = (function () {
   /**
    * Fetch the verse-by-verse recitation for a surah.
    *
-   * @param {number|string} chapterNumber 1–114
+   * @param {number|string} chapterNumber 1-114
    * @returns {Promise<Array<{verseKey: string, url: string}>>}
    */
   async function getQuranAudio(chapterNumber) {
