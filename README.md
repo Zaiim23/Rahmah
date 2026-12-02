@@ -2,7 +2,7 @@
 
 **A quiet, considered home for daily Islamic practice.**
 
-Rahmah is a multi-page web app built with vanilla HTML5, CSS3, and modern JavaScript. It brings prayer times, a Qur'an reader, hadith collections, and everyday tools into one calm interface — no frameworks, no build step, no backend.
+Rahmah is a multi-page web app built with vanilla HTML5, CSS3, and modern JavaScript. It brings prayer times, a Qur'an reader, hadith collections, dua & dhikr, and everyday tools into one calm interface — no frameworks, no build step, no backend.
 
 The visual language is deliberately restrained: midnight teal and sand, soft copper, Lora, Inter, IBM Plex Mono, sharp 1px rules, and an eight-point geometric star.
 
@@ -30,7 +30,7 @@ This is the first working phase of Rahmah. The shell, design system, theming, pr
 
 - The Tools page shipped as Phase 1 previews; the Phase 3 tools are below.
 - Prayer times require a network connection on the first visit. After that, the last successful response is kept in `localStorage` and shown with an offline note if the API cannot be reached.
-- There is no service worker yet, so the app shell itself is not cached for offline use.
+- **Offline shell.** `service-worker.js` caches HTML, CSS, JS, data, and fonts; `manifest.json` makes Rahmah installable. Live API responses are not cached.
 
 ---
 
@@ -86,6 +86,27 @@ This is the first working phase of Rahmah. The shell, design system, theming, pr
 
 ---
 
+## Phase 4 · Dua & Dhikr + PWA
+
+### Dua & Dhikr
+
+- `dua.html` + `js/dua.js`.
+- Static curated `data/duas.json`: morning adhkar, evening adhkar, daily du'a, and basic dhikr. No external API.
+- Arabic, transliteration, English, reference.
+- Category tabs: **Morning / Evening / Daily**.
+- Small counter button per dua; counts saved in `localStorage` under `rahmah:dhikr-counts`.
+- Navigation: `Dua & Dhikr` / `Dua` in sidebar and mobile bottom nav.
+
+### PWA
+
+- `manifest.json`: `Rahmah`, short name `Rahmah`, `theme_color` `#0B1315`, `background_color` `#0B1315`, standalone display, SVG icons `assets/icon-192.svg` / `assets/icon-512.svg`, and shortcuts.
+- `<link rel="manifest" href="manifest.json">` on every page.
+- `service-worker.js` registered by `js/app.js`. Caches app shell, CSS/JS, `data/duas.json`, and Google Fonts. Network-first navigation with offline cache fallback. Live prayer/Qur’an/Hadith API responses are not cached.
+- `beforeinstallprompt` handling; non-intrusive **Install App** on Dashboard; `appinstalled`.
+- iOS: `apple-mobile-web-app-*`, `apple-touch-icon`; mobile: `viewport-fit=cover`.
+
+---
+
 ## Run locally
 
 No install or build step is required.
@@ -111,17 +132,25 @@ Rahmah/
 ├── quran.html          # Curated surah library with search and filter
 ├── surah.html          # Full surah reader: Arabic, translation, recitation
 ├── hadith.html         # Live random-narration reader + collection index
+├── dua.html            # Morning/evening/daily adhkar + dhikr counter
 ├── tools.html          # Zakat calculator, simulated halal scanner, qibla compass
 ├── settings.html       # Location, calculation, time format, theme
+├── manifest.json       # PWA: Rahmah, standalone, #0B1315, icons, shortcuts
+├── service-worker.js   # Offline cache for app shell, data, fonts
 ├── css/
 │   └── style.css       # Tokens, themes, layout, components, responsive rules
 ├── js/
 │   ├── api.js          # Prayer + Qur’an + Hadith clients, cache, timeouts
-│   ├── app.js          # Shell, navigation, theme, dashboard, settings, search
+│   ├── app.js          # Shell, navigation, theme, dashboard, settings, tools, PWA
 │   ├── quran.js        # Surah reader, verse rendering, recitation player
-│   └── hadith.js       # Collection index, random narration, grading UI
+│   ├── hadith.js       # Collection index, random narration, grading UI
+│   └── dua.js          # Category tabs, adhkar rendering, persistent counters
+├── data/
+│   └── duas.json       # Static curated adhkar; no external API
 ├── assets/
-│   └── favicon.svg     # Copper eight-point star
+│   ├── favicon.svg     # Copper eight-point star
+│   ├── icon-192.svg    # PWA icon
+│   └── icon-512.svg    # PWA icon
 └── README.md
 ```
 
@@ -165,6 +194,7 @@ Rahmah keeps everything on the device. There are no accounts, cookies, analytics
 | `rahmah:theme` | `dark` or `light` |
 | `rahmah:settings` | City label, latitude, longitude, method, school, time format |
 | `rahmah:prayer-cache:*` | Cached AlAdhan responses, pruned to 12 entries |
+| `rahmah:dhikr-counts` | Per-dua dhikr counter totals |
 
 The inline script in each page's `<head>` applies the stored theme before the stylesheet paints, preventing a flash of the wrong theme. Settings and theme changes sync across open tabs through the `storage` event.
 
@@ -179,7 +209,7 @@ The inline script in each page's `<head>` applies the stored theme before the st
 - **Motion:** short, restrained reveals and a single theme transition; reduced-motion preferences are respected
 - **Texture:** a very low-opacity grain layer and geometric star motifs
 
-The pages share one shell. Navigation is injected into `<aside data-sidebar>` and `<nav data-bottom-nav>` from a single `NAV_ITEMS` list, and the current page is identified by `<body data-page="...">`. This keeps five pages consistent without duplicating markup.
+The pages share one shell. Navigation is injected into `<aside data-sidebar>` and `<nav data-bottom-nav>` from a single `NAV_ITEMS` list, and the current page is identified by `<body data-page="...">`. This keeps every page consistent without duplicating markup.
 
 ---
 
@@ -202,7 +232,7 @@ The pages share one shell. Navigation is injected into `<aside data-sidebar>` an
 - **Hadith:** searchable chapter readers, narrator notes, and chapter navigation
 - **Tools:** live barcode database for halal checks, additional calculators, and planned helpers
 - **Prayer:** monthly timetable, adhan notifications, and additional calculation conventions
-- **Platform:** service worker for an offline-first shell, installable PWA, and saved location profiles
+- **Platform:** saved location profiles, optional update notifications, and finer offline controls
 - **Quality:** automated checks for links, accessibility, and API failure states
 
 ---

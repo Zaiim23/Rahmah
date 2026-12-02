@@ -1665,6 +1665,64 @@
     }
   }
 
+  /* ---------- PWA install prompt ---------- */
+  let deferredInstallPrompt = null;
+
+  function isStandalone() {
+    return (
+      window.navigator.standalone === true ||
+      (window.matchMedia &&
+        window.matchMedia("(display-mode: standalone)").matches)
+    );
+  }
+
+  function updateInstallButtons() {
+    const canInstall = Boolean(deferredInstallPrompt) && !isStandalone();
+    $$("[data-install-app]").forEach(function (button) {
+      button.hidden = !canInstall;
+    });
+  }
+
+  async function promptInstall() {
+    if (!deferredInstallPrompt) {
+      return;
+    }
+
+    const event = deferredInstallPrompt;
+
+    try {
+      await event.prompt();
+      await event.userChoice;
+    } catch (error) {
+      /* User dismissed or browser cancelled the prompt. */
+    } finally {
+      deferredInstallPrompt = null;
+      updateInstallButtons();
+    }
+  }
+
+  function initInstallPrompt() {
+    window.addEventListener("beforeinstallprompt", function (event) {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      updateInstallButtons();
+    });
+
+    document.addEventListener("click", function (event) {
+      if (event.target.closest("[data-install-app]")) {
+        promptInstall();
+      }
+    });
+
+    window.addEventListener("appinstalled", function () {
+      deferredInstallPrompt = null;
+      updateInstallButtons();
+      showToast("Rahmah installed.");
+    });
+
+    updateInstallButtons();
+  }
+
   /* ---------- Boot ---------- */
   function init() {
     renderNavigation();
@@ -1677,6 +1735,7 @@
     initZakatCalculator();
     initHalalScanner();
     initQiblaCompass();
+    initInstallPrompt();
     registerServiceWorker();
 
     window.addEventListener("storage", function (event) {

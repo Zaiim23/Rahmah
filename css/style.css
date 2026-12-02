@@ -2294,6 +2294,24 @@ html[data-theme="dark"] .theme-switch__thumb {
   line-height: 1.5;
 }
 
+/* ---------- Phase 4: PWA install ---------- */
+.install-app {
+  min-height: 34px;
+  margin-top: 8px;
+  padding: 0 11px;
+  border-radius: 999px;
+  font-size: 11px;
+}
+
+.install-app svg {
+  width: 15px;
+  height: 15px;
+}
+
+.install-app[hidden] {
+  display: none !important;
+}
+
 /* ---------- Phase 4: Dua & Dhikr ---------- */
 .dua-section {
   margin-bottom: 28px;
