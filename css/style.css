@@ -30,7 +30,7 @@ html[data-theme="dark"] {
   --text: #f2ede4;
   --text-soft: #c8c8c0;
   --muted: #8f9b98;
-  --faint: #64706e;
+  --faint: #7a8683;
   --accent: #c08b5c;
   --accent-strong: #d5a275;
   --accent-ink: #17110b;
@@ -53,9 +53,9 @@ html[data-theme="light"] {
   --border-soft: #e7dfd2;
   --text: #15211f;
   --text-soft: #34423e;
-  --muted: #66716d;
-  --faint: #8b948f;
-  --accent: #a66c3c;
+  --muted: #55605c;
+  --faint: #626d68;
+  --accent: #945d30;
   --accent-strong: #8a552c;
   --accent-ink: #fff9f1;
   --accent-soft: rgba(166, 108, 60, 0.08);
@@ -1101,8 +1101,12 @@ html[data-theme="dark"] .theme-switch__thumb {
   letter-spacing: 0.08em;
 }
 
-.rail-item.is-past {
-  opacity: 0.45;
+.rail-item.is-past .rail-item__label {
+  color: var(--faint);
+}
+
+.rail-item.is-past .rail-item__time {
+  color: var(--muted);
 }
 
 .rail-item.is-next {
@@ -1264,15 +1268,16 @@ html[data-theme="dark"] .theme-switch__thumb {
   position: relative;
   z-index: 1;
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 12px;
   padding-top: 17px;
+  padding-right: 96px;
   border-top: 1px solid var(--border-soft);
 }
 
 .ayah-card__reflection {
-  max-width: 270px;
+  max-width: 300px;
   color: var(--faint);
   font-size: 11px;
   line-height: 1.55;

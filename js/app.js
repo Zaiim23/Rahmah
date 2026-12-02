@@ -57,6 +57,30 @@
     15: "Moonsighting"
   };
 
+  const HIJRI_MONTHS = [
+    "Muharram",
+    "Safar",
+    "Rabi‘ al-Awwal",
+    "Rabi‘ al-Thani",
+    "Jumada al-Awwal",
+    "Jumada al-Thani",
+    "Rajab",
+    "Sha‘ban",
+    "Ramadan",
+    "Shawwal",
+    "Dhu al-Qi‘dah",
+    "Dhu al-Hijjah"
+  ];
+
+  const PRAYERS = [
+    { key: "Fajr", name: "Fajr", arabic: "الفجر", isPrayer: true },
+    { key: "Sunrise", name: "Sunrise", arabic: "الشروق", isPrayer: false },
+    { key: "Dhuhr", name: "Dhuhr", arabic: "الظهر", isPrayer: true },
+    { key: "Asr", name: "Asr", arabic: "العصر", isPrayer: true },
+    { key: "Maghrib", name: "Maghrib", arabic: "المغرب", isPrayer: true },
+    { key: "Isha", name: "Isha", arabic: "العشاء", isPrayer: true }
+  ];
+
   const NAV_ITEMS = [
     { id: "dashboard", href: "index.html", label: "Dashboard", shortLabel: "Home", icon: "home" },
     { id: "quran", href: "quran.html", label: "The Qur’an", shortLabel: "Qur’an", icon: "book" },
@@ -207,11 +231,1043 @@
     });
   }
 
+  /* ---------- Theme ---------- */
+  let themeTransitionTimer = null;
+  let toastTimer = null;
+
+  function syncThemeControls(theme) {
+    const isDark = theme === "dark";
+    const actionLabel = isDark ? "Switch to light mode" : "Switch to dark mode";
+
+    $$("[data-theme-toggle]").forEach(function (button) {
+      button.setAttribute("aria-label", actionLabel);
+      button.setAttribute("title", actionLabel);
+    });
+
+    $$("[data-theme-icon]").forEach(function (element) {
+      element.innerHTML = isDark ? ICONS.sun : ICONS.moon;
+    });
+
+    $$("[data-theme-label]").forEach(function (element) {
+      element.textContent = isDark ? "Light mode" : "Dark mode";
+    });
+
+    $$("[data-set-theme]").forEach(function (button) {
+      button.setAttribute("aria-pressed", String(button.dataset.setTheme === theme));
+    });
+
+    const themeMeta = $('meta[name="theme-color"]');
+    if (themeMeta) {
+      themeMeta.setAttribute("content", isDark ? "#0B1315" : "#F9F6F0");
+    }
+  }
+
+  function applyTheme(theme, options) {
+    const opts = Object.assign({ persist: true, animate: true }, options || {});
+    const next = theme === "light" ? "light" : "dark";
+
+    if (opts.animate) {
+      document.documentElement.classList.add("is-theme-transition");
+      window.clearTimeout(themeTransitionTimer);
+      themeTransitionTimer = window.setTimeout(function () {
+        document.documentElement.classList.remove("is-theme-transition");
+      }, 340);
+    }
+
+    document.documentElement.setAttribute("data-theme", next);
+
+    if (opts.persist) {
+      try {
+        localStorage.setItem(STORAGE_KEYS.theme, next);
+      } catch (error) {
+        /* The selected theme still applies for this visit. */
+      }
+    }
+
+    syncThemeControls(next);
+  }
+
+  function toggleTheme() {
+    const current = document.documentElement.getAttribute("data-theme");
+    applyTheme(current === "dark" ? "light" : "dark");
+  }
+
+  function initTheme() {
+    let initial = document.documentElement.getAttribute("data-theme");
+
+    try {
+      const stored = localStorage.getItem(STORAGE_KEYS.theme);
+      if (stored === "light" || stored === "dark") {
+        initial = stored;
+      }
+    } catch (error) {
+      /* Use the theme already applied by the head script. */
+    }
+
+    applyTheme(initial, { persist: false, animate: false });
+
+    document.addEventListener("click", function (event) {
+      const toggle = event.target.closest("[data-theme-toggle]");
+      if (toggle) {
+        toggleTheme();
+        return;
+      }
+
+      const setter = event.target.closest("[data-set-theme]");
+      if (setter) {
+        applyTheme(setter.dataset.setTheme);
+      }
+    });
+
+    window.addEventListener("storage", function (event) {
+      if (event.key === STORAGE_KEYS.theme) {
+        applyTheme(event.newValue === "light" ? "light" : "dark", {
+          persist: false,
+          animate: true
+        });
+      }
+    });
+  }
+
+  /* ---------- Toast ---------- */
+  function showToast(message) {
+    const toast = $("[data-toast]");
+    if (!toast) {
+      return;
+    }
+
+    toast.textContent = message;
+    toast.classList.add("is-visible");
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function () {
+      toast.classList.remove("is-visible");
+    }, 3600);
+  }
+
+  /* ---------- Shared settings ---------- */
+  function saveSettings(settings) {
+    try {
+      localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(settings));
+    } catch (error) {
+      showToast("This browser could not save your settings.");
+    }
+
+    updateSidebarLocation();
+    window.dispatchEvent(new CustomEvent("rahmah:settings", { detail: settings }));
+  }
+
+  function updateLocationLabels(settings) {
+    $$("[data-location-label]").forEach(function (element) {
+      element.textContent = settings.city;
+    });
+
+    $$("[data-method-label]").forEach(function (element) {
+      element.textContent = getMethodName(settings.method);
+    });
+
+    $$("[data-method-full]").forEach(function (element) {
+      element.textContent = getMethodName(settings.method);
+    });
+  }
+
+  /* ---------- Date & time helpers ---------- */
+  function pad2(value) {
+    return String(value).padStart(2, "0");
+  }
+
+  function formatClock(time, timeFormat) {
+    const match = /^(\d{1,2}):(\d{2})/.exec(String(time || ""));
+    if (!match) {
+      return "—";
+    }
+
+    const hours = Number(match[1]);
+    const minutes = Number(match[2]);
+
+    if (timeFormat === "12") {
+      const period = hours >= 12 ? "PM" : "AM";
+      const hour = hours % 12 || 12;
+      return hour + ":" + pad2(minutes) + " " + period;
+    }
+
+    return pad2(hours) + ":" + pad2(minutes);
+  }
+
+  function getTimeZoneAbbr(date, timeZone) {
+    try {
+      const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: timeZone,
+        timeZoneName: "short"
+      }).formatToParts(date);
+      const part = parts.find(function (entry) {
+        return entry.type === "timeZoneName";
+      });
+      return part ? part.value : "";
+    } catch (error) {
+      return "";
+    }
+  }
+
+  function zonedTimeToUtc(year, month, day, hour, minute, timeZone) {
+    const utcGuess = Date.UTC(year, month - 1, day, hour, minute, 0);
+
+    try {
+      const parts = {};
+      new Intl.DateTimeFormat("en-US", {
+        timeZone: timeZone,
+        hourCycle: "h23",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      })
+        .formatToParts(new Date(utcGuess))
+        .forEach(function (part) {
+          if (part.type !== "literal") {
+            parts[part.type] = part.value;
+          }
+        });
+
+      const asUTC = Date.UTC(
+        Number(parts.year),
+        Number(parts.month) - 1,
+        Number(parts.day),
+        Number(parts.hour),
+        Number(parts.minute),
+        Number(parts.second)
+      );
+
+      return new Date(utcGuess - (asUTC - utcGuess));
+    } catch (error) {
+      return new Date(utcGuess);
+    }
+  }
+
+  function parseApiDate(dateString) {
+    const match = /^(\d{2})-(\d{2})-(\d{4})$/.exec(String(dateString || ""));
+    if (!match) {
+      return null;
+    }
+    return {
+      day: Number(match[1]),
+      month: Number(match[2]),
+      year: Number(match[3])
+    };
+  }
+
+  function addDaysToApiDate(dateString, days) {
+    const parts = parseApiDate(dateString);
+    if (!parts) {
+      return "";
+    }
+    const shifted = new Date(Date.UTC(parts.year, parts.month - 1, parts.day + days));
+    return (
+      pad2(shifted.getUTCDate()) +
+      "-" +
+      pad2(shifted.getUTCMonth() + 1) +
+      "-" +
+      shifted.getUTCFullYear()
+    );
+  }
+
+  function parseTimings(data) {
+    const parts = parseApiDate(data && data.date && data.date.gregorian && data.date.gregorian.date);
+    const timeZone = data && data.meta && data.meta.timezone;
+
+    if (!parts || !timeZone) {
+      throw new Error("The prayer service did not include a usable date.");
+    }
+
+    return PRAYERS.map(function (prayer) {
+      const raw = data.timings[prayer.key];
+      const match = /^(\d{1,2}):(\d{2})/.exec(String(raw || ""));
+      if (!match) {
+        return null;
+      }
+
+      const hours = Number(match[1]);
+      const minutes = Number(match[2]);
+
+      return {
+        key: prayer.key,
+        name: prayer.name,
+        arabic: prayer.arabic,
+        isPrayer: prayer.isPrayer,
+        time: pad2(hours) + ":" + pad2(minutes),
+        date: zonedTimeToUtc(parts.year, parts.month, parts.day, hours, minutes, timeZone)
+      };
+    }).filter(Boolean);
+  }
+
+  function getHijriParts(timeZone) {
+    const calendars = ["islamic-umalqura", "islamic"];
+
+    for (let index = 0; index < calendars.length; index += 1) {
+      try {
+        const parts = {};
+        new Intl.DateTimeFormat("en-u-ca-" + calendars[index], {
+          timeZone: timeZone,
+          day: "numeric",
+          month: "numeric",
+          year: "numeric"
+        })
+          .formatToParts(new Date())
+          .forEach(function (part) {
+            if (part.type !== "literal") {
+              parts[part.type] = part.value;
+            }
+          });
+
+        const monthNumber = Number(parts.month);
+        if (parts.day && parts.year && monthNumber >= 1 && monthNumber <= 12) {
+          return {
+            day: parts.day,
+            month: HIJRI_MONTHS[monthNumber - 1],
+            year: parts.year
+          };
+        }
+      } catch (error) {
+        /* Try the next calendar identifier. */
+      }
+    }
+
+    return null;
+  }
+
+  function renderDates(timeZone) {
+    const zone = timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+    try {
+      const gregorian = new Intl.DateTimeFormat("en-GB", {
+        timeZone: zone,
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      }).format(new Date());
+
+      $$("[data-gregorian-date]").forEach(function (element) {
+        element.textContent = gregorian;
+      });
+      $$("[data-gregorian-full]").forEach(function (element) {
+        element.textContent = gregorian;
+      });
+    } catch (error) {
+      /* Keep the existing placeholders. */
+    }
+
+    const hijri = getHijriParts(zone);
+    if (!hijri) {
+      return;
+    }
+
+    $$("[data-hijri-day]").forEach(function (element) {
+      element.textContent = hijri.day;
+    });
+    $$("[data-hijri-month]").forEach(function (element) {
+      element.textContent = hijri.month;
+    });
+    $$("[data-hijri-year]").forEach(function (element) {
+      element.textContent = hijri.year + " AH";
+    });
+    $$("[data-hijri-short]").forEach(function (element) {
+      element.textContent = hijri.day + " " + hijri.month + " " + hijri.year + " AH";
+    });
+  }
+
+  function qiblaBearing(latitude, longitude) {
+    const phi1 = (Number(latitude) * Math.PI) / 180;
+    const phi2 = (21.4225 * Math.PI) / 180;
+    const deltaLambda = ((39.8262 - Number(longitude)) * Math.PI) / 180;
+    const y = Math.sin(deltaLambda) * Math.cos(phi2);
+    const x =
+      Math.cos(phi1) * Math.sin(phi2) -
+      Math.sin(phi1) * Math.cos(phi2) * Math.cos(deltaLambda);
+    return (Math.atan2(y, x) * 180) / Math.PI;
+  }
+
+  function renderQibla(settings) {
+    const bearing = qiblaBearing(settings.latitude, settings.longitude);
+    if (!Number.isFinite(bearing)) {
+      return;
+    }
+
+    const normalized = (bearing + 360) % 360;
+    const directions = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+    const direction = directions[Math.round(normalized / 45) % 8];
+
+    $$("[data-qibla]").forEach(function (element) {
+      element.textContent = Math.round(normalized) + "° " + direction;
+    });
+  }
+
+  function formatUpdatedTime(timestamp) {
+    if (!timestamp) {
+      return "";
+    }
+    try {
+      return new Intl.DateTimeFormat("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      }).format(new Date(timestamp));
+    } catch (error) {
+      return "";
+    }
+  }
+
+  /* ---------- Settings page ---------- */
+  function setFormTimeFormat(form, value) {
+    const normalized = value === "12" ? "12" : "24";
+    const hidden = form.querySelector('input[name="timeFormat"]');
+    if (hidden) {
+      hidden.value = normalized;
+    }
+
+    $$("[data-time-format]", form).forEach(function (button) {
+      button.setAttribute("aria-pressed", String(button.dataset.timeFormat === normalized));
+    });
+  }
+
+  function fillSettingsForm(form, settings) {
+    form.elements.city.value = settings.city;
+    form.elements.latitude.value = settings.latitude;
+    form.elements.longitude.value = settings.longitude;
+    form.elements.method.value = String(settings.method);
+    form.elements.school.value = String(settings.school);
+    setFormTimeFormat(form, settings.timeFormat);
+  }
+
+  function initSettingsPage() {
+    const form = $("[data-settings-form]");
+    if (!form) {
+      return;
+    }
+
+    const saveState = $("[data-save-state]");
+    fillSettingsForm(form, getSettings());
+
+    $$("[data-time-format]", form).forEach(function (button) {
+      button.addEventListener("click", function () {
+        setFormTimeFormat(form, button.dataset.timeFormat);
+      });
+    });
+
+    $$("[data-preset-city]", form).forEach(function (button) {
+      button.addEventListener("click", function () {
+        form.elements.city.value = button.dataset.presetCity;
+        form.elements.latitude.value = button.dataset.presetLat;
+        form.elements.longitude.value = button.dataset.presetLon;
+        showToast(button.textContent.trim() + " selected. Save changes to apply.");
+      });
+    });
+
+    const geolocateButton = $("[data-geolocate]", form);
+    if (geolocateButton) {
+      geolocateButton.addEventListener("click", function () {
+        if (!navigator.geolocation) {
+          showToast("Location services are not available in this browser.");
+          return;
+        }
+
+        geolocateButton.disabled = true;
+        showToast("Finding your location…");
+
+        navigator.geolocation.getCurrentPosition(
+          function (position) {
+            form.elements.latitude.value = position.coords.latitude.toFixed(4);
+            form.elements.longitude.value = position.coords.longitude.toFixed(4);
+            form.elements.city.value = "Current location";
+            geolocateButton.disabled = false;
+            showToast("Coordinates filled in. Save changes to apply.");
+          },
+          function () {
+            geolocateButton.disabled = false;
+            showToast("Location access was not available. Enter coordinates manually.");
+          },
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 600000 }
+        );
+      });
+    }
+
+    const resetButton = $("[data-settings-reset]", form);
+    if (resetButton) {
+      resetButton.addEventListener("click", function () {
+        const defaults = Object.assign({}, DEFAULT_SETTINGS);
+        fillSettingsForm(form, defaults);
+        saveSettings(defaults);
+        if (saveState) {
+          saveState.textContent = "Defaults restored · Saved on this device.";
+        }
+        showToast("Defaults restored.");
+      });
+    }
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      const city = String(form.elements.city.value || "").trim();
+      const latitude = Number(form.elements.latitude.value);
+      const longitude = Number(form.elements.longitude.value);
+      let method = Number(form.elements.method.value);
+      const school = Number(form.elements.school.value);
+      const timeFormat = form.elements.timeFormat.value === "12" ? "12" : "24";
+
+      if (!city) {
+        showToast("Add a city label before saving.");
+        form.elements.city.focus();
+        return;
+      }
+
+      if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90) {
+        showToast("Latitude must be a number between −90 and 90.");
+        form.elements.latitude.focus();
+        return;
+      }
+
+      if (!Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
+        showToast("Longitude must be a number between −180 and 180.");
+        form.elements.longitude.focus();
+        return;
+      }
+
+      if (!METHOD_NAMES[method]) {
+        method = 3;
+      }
+
+      saveSettings({
+        city: city,
+        latitude: latitude,
+        longitude: longitude,
+        method: method,
+        school: school === 1 ? 1 : 0,
+        timeFormat: timeFormat
+      });
+
+      if (saveState) {
+        saveState.textContent = "Saved just now · This device only.";
+      }
+
+      showToast("Settings saved. Prayer times will use " + city.split(",")[0] + ".");
+    });
+  }
+
+  /* ---------- Qur’an library ---------- */
+  function isTypingTarget(target) {
+    if (!target) {
+      return false;
+    }
+    const tag = target.tagName;
+    return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
+  }
+
+  function initQuranLibrary() {
+    const grid = $("[data-surah-grid]");
+    if (!grid) {
+      return;
+    }
+
+    const search = $("[data-surah-search]");
+    const clearButton = $("[data-search-clear]");
+    const resultCount = $("[data-surah-count]");
+    const emptyState = $("[data-surah-empty]");
+    const cards = $$("[data-surah]", grid);
+    const filters = $$("[data-surah-filter]");
+    let activeFilter = "all";
+    let query = "";
+
+    function normalize(value) {
+      return String(value || "")
+        .toLowerCase()
+        .replace(/[’‘'`\-–—]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function applyFilters() {
+      const needle = normalize(query);
+      let visible = 0;
+
+      cards.forEach(function (card) {
+        const haystack = normalize(
+          [
+            card.dataset.name,
+            card.dataset.arabic,
+            card.dataset.meaning,
+            card.dataset.number,
+            card.dataset.revelation
+          ].join(" ")
+        );
+        const matchesQuery = !needle || haystack.includes(needle);
+        const matchesFilter =
+          activeFilter === "all" || card.dataset.revelation === activeFilter;
+        const show = matchesQuery && matchesFilter;
+
+        card.hidden = !show;
+        if (show) {
+          visible += 1;
+        }
+      });
+
+      if (resultCount) {
+        resultCount.textContent =
+          visible === 0
+            ? "No surahs found"
+            : "Showing " + visible + (visible === 1 ? " surah" : " surahs");
+      }
+
+      if (emptyState) {
+        emptyState.hidden = visible !== 0;
+      }
+
+      grid.hidden = visible === 0;
+
+      if (clearButton) {
+        clearButton.hidden = query.length === 0;
+      }
+    }
+
+    function setFilter(nextFilter) {
+      activeFilter = nextFilter;
+      filters.forEach(function (button) {
+        const isActive = button.dataset.surahFilter === activeFilter;
+        button.classList.toggle("is-active", isActive);
+        button.setAttribute("aria-pressed", String(isActive));
+      });
+    }
+
+    function resetSearch() {
+      query = "";
+      if (search) {
+        search.value = "";
+      }
+      setFilter("all");
+      applyFilters();
+      if (search) {
+        search.focus();
+      }
+    }
+
+    if (search) {
+      search.addEventListener("input", function () {
+        query = search.value;
+        applyFilters();
+      });
+
+      search.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+          resetSearch();
+          search.blur();
+        }
+      });
+    }
+
+    filters.forEach(function (button) {
+      button.addEventListener("click", function () {
+        setFilter(button.dataset.surahFilter || "all");
+        applyFilters();
+      });
+    });
+
+    if (clearButton) {
+      clearButton.addEventListener("click", resetSearch);
+    }
+
+    const resetButton = $("[data-search-reset]");
+    if (resetButton) {
+      resetButton.addEventListener("click", resetSearch);
+    }
+
+    document.addEventListener("keydown", function (event) {
+      if (
+        event.key === "/" &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.altKey &&
+        !isTypingTarget(event.target)
+      ) {
+        event.preventDefault();
+        if (search) {
+          search.focus();
+        }
+      }
+    });
+
+    applyFilters();
+  }
+
+  /* ---------- Dashboard ---------- */
+  let dashboardTimer = null;
+  let dashboardLoadToken = 0;
+
+  function setDashboardLoading(hero) {
+    hero.setAttribute("aria-busy", "true");
+
+    const name = $("[data-next-prayer-name]", hero);
+    const arabic = $("[data-next-prayer-arabic]", hero);
+    const time = $("[data-next-prayer-time]", hero);
+    const timeZone = $("[data-next-prayer-tz]", hero);
+    const note = $("[data-prayer-note]", hero);
+    const status = $("[data-prayer-status]");
+    const rail = $("[data-prayer-rail]", hero);
+
+    if (name) {
+      name.textContent = "—";
+    }
+    if (arabic) {
+      arabic.textContent = "—";
+    }
+    if (time) {
+      time.textContent = "—";
+    }
+    if (timeZone) {
+      timeZone.textContent = "";
+    }
+    if (note) {
+      note.textContent = "Fetching today’s prayer times…";
+    }
+    if (status) {
+      status.textContent = "Fetching today’s prayer times…";
+    }
+
+    ["[data-cd-hours]", "[data-cd-minutes]", "[data-cd-seconds]"].forEach(function (selector) {
+      const element = $(selector, hero);
+      if (element) {
+        element.textContent = "--";
+      }
+    });
+
+    if (rail) {
+      rail.innerHTML = Array.from({ length: 6 }, function () {
+        return (
+          '<div class="rail-item is-loading">' +
+            '<span class="skeleton skeleton--label"></span>' +
+            '<span class="skeleton skeleton--time"></span>' +
+          "</div>"
+        );
+      }).join("");
+    }
+  }
+
+  function renderPrayerRail(rail, timings, nextKey, timeFormat) {
+    if (!rail) {
+      return;
+    }
+
+    const now = Date.now();
+    rail.innerHTML = timings
+      .map(function (prayer) {
+        const isNext = prayer.key === nextKey;
+        const isPast = !isNext && prayer.date.getTime() <= now;
+
+        return (
+          '<div class="rail-item' +
+            (isNext ? " is-next" : "") +
+            (isPast ? " is-past" : "") +
+            (prayer.isPrayer ? "" : " is-info") +
+          '">' +
+            '<p class="rail-item__label">' +
+              escapeHTML(prayer.name) +
+              (isNext ? '<span class="rail-item__badge">Next</span>' : "") +
+            "</p>" +
+            '<p class="rail-item__time">' + formatClock(prayer.time, timeFormat) + "</p>" +
+          "</div>"
+        );
+      })
+      .join("");
+  }
+
+  function startDashboardCountdown(hero, nextPrayer, options) {
+    window.clearInterval(dashboardTimer);
+    dashboardTimer = null;
+
+    const hoursElement = $("[data-cd-hours]", hero);
+    const minutesElement = $("[data-cd-minutes]", hero);
+    const secondsElement = $("[data-cd-seconds]", hero);
+    const countdownElement = $("[data-countdown]", hero);
+
+    function tick() {
+      const remaining = nextPrayer.date.getTime() - Date.now();
+
+      if (remaining <= 0) {
+        window.clearInterval(dashboardTimer);
+        dashboardTimer = null;
+        loadDashboardPrayerTimes(getSettings());
+        return;
+      }
+
+      const totalSeconds = Math.floor(remaining / 1000);
+      const hours = Math.floor(totalSeconds / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+
+      if (hoursElement) {
+        hoursElement.textContent = pad2(hours);
+      }
+      if (minutesElement) {
+        minutesElement.textContent = pad2(minutes);
+      }
+      if (secondsElement) {
+        secondsElement.textContent = pad2(seconds);
+      }
+      if (countdownElement) {
+        countdownElement.setAttribute(
+          "aria-label",
+          "Time remaining until " + nextPrayer.name + ": " + hours + " hours and " + minutes + " minutes"
+        );
+      }
+    }
+
+    tick();
+    dashboardTimer = window.setInterval(tick, 1000);
+  }
+
+  function updatePrayerStatus(context) {
+    const status = $("[data-prayer-status]");
+    if (!status) {
+      return;
+    }
+
+    const cachedTime = formatUpdatedTime(context.cachedAt);
+
+    if (context.stale) {
+      status.textContent =
+        "Offline · Saved times" + (cachedTime ? " from " + cachedTime : "");
+    } else if (context.fromCache) {
+      status.textContent =
+        "Saved times" + (cachedTime ? " · Updated " + cachedTime : "");
+    } else {
+      status.textContent =
+        "Updated " +
+        formatUpdatedTime(Date.now()) +
+        (context.isTomorrow ? " · Tomorrow’s times" : " · Today’s times");
+    }
+  }
+
+  function renderPrayerError(hero, error) {
+    window.clearInterval(dashboardTimer);
+    dashboardTimer = null;
+    hero.removeAttribute("aria-busy");
+
+    const name = $("[data-next-prayer-name]", hero);
+    const arabic = $("[data-next-prayer-arabic]", hero);
+    const time = $("[data-next-prayer-time]", hero);
+    const timeZone = $("[data-next-prayer-tz]", hero);
+    const note = $("[data-prayer-note]", hero);
+    const status = $("[data-prayer-status]");
+    const rail = $("[data-prayer-rail]", hero);
+
+    if (name) {
+      name.textContent = "Unavailable";
+    }
+    if (arabic) {
+      arabic.textContent = "—";
+    }
+    if (time) {
+      time.textContent = "—";
+    }
+    if (timeZone) {
+      timeZone.textContent = "";
+    }
+    if (note) {
+      note.textContent = "We couldn’t reach the prayer service. Check your connection and try again.";
+    }
+    if (status) {
+      status.textContent = "Prayer times unavailable · Check your connection";
+    }
+
+    ["[data-cd-hours]", "[data-cd-minutes]", "[data-cd-seconds]"].forEach(function (selector) {
+      const element = $(selector, hero);
+      if (element) {
+        element.textContent = "--";
+      }
+    });
+
+    if (rail) {
+      rail.innerHTML =
+        '<div class="rail-message">' +
+          "<p>Prayer times are temporarily unavailable. Your saved settings are safe.</p>" +
+          '<button class="btn btn--ghost" type="button" data-retry-prayers>Try again</button>' +
+        "</div>";
+    }
+
+    console.warn("Rahmah prayer times:", error);
+  }
+
+  async function loadDashboardPrayerTimes(settings) {
+    const hero = $("[data-prayer-hero]");
+    if (!hero || !window.RahmahAPI) {
+      return;
+    }
+
+    const token = dashboardLoadToken + 1;
+    dashboardLoadToken = token;
+    setDashboardLoading(hero);
+
+    try {
+      const todayResponse = await window.RahmahAPI.getTimings({
+        latitude: settings.latitude,
+        longitude: settings.longitude,
+        method: settings.method,
+        school: settings.school
+      });
+
+      if (token !== dashboardLoadToken) {
+        return;
+      }
+
+      const todayData = todayResponse.data;
+      const timeZone =
+        (todayData.meta && todayData.meta.timezone) ||
+        Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+      renderDates(timeZone);
+
+      const todayTimings = parseTimings(todayData);
+      let railTimings = todayTimings;
+      let nextPrayer = todayTimings.find(function (prayer) {
+        return prayer.isPrayer && prayer.date.getTime() > Date.now();
+      });
+      let isTomorrow = false;
+
+      if (!nextPrayer) {
+        const tomorrowDate = addDaysToApiDate(todayData.date.gregorian.date, 1);
+
+        if (tomorrowDate) {
+          const tomorrowResponse = await window.RahmahAPI.getTimings({
+            latitude: settings.latitude,
+            longitude: settings.longitude,
+            method: settings.method,
+            school: settings.school,
+            date: tomorrowDate
+          });
+
+          if (token !== dashboardLoadToken) {
+            return;
+          }
+
+          railTimings = parseTimings(tomorrowResponse.data);
+          nextPrayer = railTimings.find(function (prayer) {
+            return prayer.isPrayer;
+          });
+          isTomorrow = true;
+        }
+      }
+
+      if (!nextPrayer) {
+        throw new Error("No upcoming prayer could be calculated.");
+      }
+
+      const name = $("[data-next-prayer-name]", hero);
+      const arabic = $("[data-next-prayer-arabic]", hero);
+      const time = $("[data-next-prayer-time]", hero);
+      const timeZoneElement = $("[data-next-prayer-tz]", hero);
+      const note = $("[data-prayer-note]", hero);
+      const rail = $("[data-prayer-rail]", hero);
+      const timeZoneAbbr = getTimeZoneAbbr(nextPrayer.date, timeZone);
+
+      if (name) {
+        name.textContent = nextPrayer.name;
+      }
+      if (arabic) {
+        arabic.textContent = nextPrayer.arabic;
+      }
+      if (time) {
+        time.textContent = formatClock(nextPrayer.time, settings.timeFormat);
+      }
+      if (timeZoneElement) {
+        timeZoneElement.textContent = timeZoneAbbr;
+      }
+      if (note) {
+        note.textContent =
+          nextPrayer.name +
+          " begins " +
+          (isTomorrow ? "tomorrow" : "today") +
+          " at " +
+          formatClock(nextPrayer.time, settings.timeFormat) +
+          (timeZoneAbbr ? " " + timeZoneAbbr : "");
+      }
+
+      renderPrayerRail(rail, railTimings, nextPrayer.key, settings.timeFormat);
+      if (rail) {
+        rail.setAttribute(
+          "aria-label",
+          isTomorrow ? "Prayer times for tomorrow" : "Prayer times for today"
+        );
+      }
+      startDashboardCountdown(hero, nextPrayer, {
+        isTomorrow: isTomorrow,
+        timeFormat: settings.timeFormat
+      });
+      updatePrayerStatus({
+        fromCache: todayResponse.fromCache,
+        stale: todayResponse.stale,
+        cachedAt: todayResponse.cachedAt,
+        isTomorrow: isTomorrow
+      });
+
+      hero.removeAttribute("aria-busy");
+    } catch (error) {
+      if (token !== dashboardLoadToken) {
+        return;
+      }
+      renderPrayerError(hero, error);
+    }
+  }
+
+  function initDashboard() {
+    const hero = $("[data-prayer-hero]");
+    if (!hero) {
+      return;
+    }
+
+    const settings = getSettings();
+    updateLocationLabels(settings);
+    renderQibla(settings);
+    renderDates();
+    loadDashboardPrayerTimes(settings);
+
+    document.addEventListener("click", function (event) {
+      if (event.target.closest("[data-retry-prayers]")) {
+        loadDashboardPrayerTimes(getSettings());
+      }
+    });
+
+    window.addEventListener("storage", function (event) {
+      if (event.key !== STORAGE_KEYS.settings) {
+        return;
+      }
+
+      const nextSettings = getSettings();
+      updateLocationLabels(nextSettings);
+      renderQibla(nextSettings);
+      loadDashboardPrayerTimes(nextSettings);
+    });
+
+    window.addEventListener("rahmah:settings", function (event) {
+      const nextSettings = event.detail || getSettings();
+      updateLocationLabels(nextSettings);
+      renderQibla(nextSettings);
+    });
+  }
+
   /* ---------- Boot ---------- */
   function init() {
     renderNavigation();
     updateSidebarLocation();
     initYear();
+    initTheme();
+    initDashboard();
+    initSettingsPage();
+    initQuranLibrary();
+
+    window.addEventListener("storage", function (event) {
+      if (event.key === STORAGE_KEYS.settings) {
+        updateSidebarLocation();
+      }
+    });
   }
 
   if (document.readyState === "loading") {
@@ -220,7 +1276,7 @@
     init();
   }
 
-  /* Shared surface for later Phase 1 modules. */
+  /* Shared surface for page modules and light debugging. */
   window.Rahmah = {
     storageKeys: STORAGE_KEYS,
     defaultSettings: DEFAULT_SETTINGS,
@@ -231,6 +1287,9 @@
     getMethodShort: getMethodShort,
     updateSidebarLocation: updateSidebarLocation,
     escapeHTML: escapeHTML,
+    applyTheme: applyTheme,
+    toast: showToast,
+    renderDates: renderDates,
     $: $,
     $$: $$
   };
