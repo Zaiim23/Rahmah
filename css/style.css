@@ -2294,6 +2294,276 @@ html[data-theme="dark"] .theme-switch__thumb {
   line-height: 1.5;
 }
 
+/* ---------- Phase 4: Dua & Dhikr ---------- */
+.dua-section {
+  margin-bottom: 28px;
+}
+
+.dua-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.dua-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    border-color 0.2s var(--ease),
+    background-color 0.2s var(--ease),
+    color 0.2s var(--ease);
+}
+
+.dua-tab:hover {
+  border-color: var(--text-soft);
+  color: var(--text);
+}
+
+.dua-tab[aria-selected="true"] {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.dua-tab__count {
+  color: var(--faint);
+  font-size: 8.5px;
+}
+
+.dua-tab[aria-selected="true"] .dua-tab__count {
+  color: var(--accent);
+}
+
+.dua-loading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.dua-error {
+  max-width: 48ch;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.dua-error__title {
+  margin-bottom: 4px;
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.dua-error p + p {
+  margin-bottom: 14px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.dua-panel {
+  min-width: 0;
+}
+
+.dua-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.dua-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  transition:
+    border-color 0.25s var(--ease),
+    background-color 0.25s var(--ease),
+    transform 0.25s var(--ease);
+}
+
+.dua-card:hover {
+  border-color: var(--accent-border);
+  transform: translateY(-2px);
+}
+
+.dua-card.is-counted {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.dua-card__head {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.dua-card__index {
+  color: var(--faint);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.05em;
+}
+
+.dua-card__title-wrap {
+  min-width: 0;
+}
+
+.dua-card__title-wrap .eyebrow {
+  margin-bottom: 3px;
+}
+
+.dua-card h3 {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.dua-card__type {
+  padding: 3px 7px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.dua-card__arabic {
+  margin: 4px 0 14px;
+  color: var(--text);
+  font-family: var(--font-arabic);
+  font-size: clamp(1.45rem, 2.4vw, 1.9rem);
+  line-height: 1.95;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.dua-card__transliteration {
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-family: var(--font-serif);
+  font-size: 12.5px;
+  font-style: italic;
+  line-height: 1.65;
+}
+
+.dua-card__translation {
+  padding-left: 14px;
+  border-left: 1px solid var(--accent-border);
+  color: var(--text-soft);
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+.dua-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.dua-card__reference {
+  max-width: 24ch;
+  color: var(--faint);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.dhikr-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--text-soft);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    border-color 0.2s var(--ease),
+    background-color 0.2s var(--ease),
+    color 0.2s var(--ease);
+}
+
+.dhikr-counter:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.dhikr-counter__label {
+  color: var(--muted);
+}
+
+.dhikr-counter__count {
+  min-width: 1.5em;
+  color: var(--accent);
+  font-size: 11px;
+  text-align: center;
+}
+
+.dhikr-counter__target {
+  color: var(--faint);
+}
+
+.dua-empty {
+  grid-column: 1 / -1;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--muted);
+  text-align: center;
+}
+
 /* ---------- 16. Tools ---------- */
 .tools-grid {
   display: grid;
@@ -4237,7 +4507,7 @@ body.has-audio-player .toast {
 
   .bottom-nav__inner {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, 1fr);
     max-width: 540px;
     margin: 0 auto;
   }
@@ -4484,6 +4754,23 @@ body.has-audio-player .toast {
   .halal-result__meta,
   .qibla-compass__info {
     grid-template-columns: 1fr;
+  }
+
+  .dua-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dua-card {
+    padding: 18px;
+  }
+
+  .dua-card__arabic {
+    font-size: 1.4rem;
+  }
+
+  .dua-tab {
+    min-height: 34px;
+    padding: 0 11px;
   }
 
   .page-footer {

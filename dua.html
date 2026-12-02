@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dua &amp; Dhikr · Rahmah</title>
+  <meta name="description" content="Curated morning, evening and daily adhkar with Arabic, transliteration, English and a dhikr counter. Works offline.">
+  <meta name="theme-color" content="#0B1315">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Rahmah">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-192.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem('rahmah:theme');
+        document.documentElement.setAttribute('data-theme', stored === 'light' ? 'light' : 'dark');
+      } catch (error) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+  <script src="js/api.js" defer></script>
+  <script src="js/app.js" defer></script>
+  <script src="js/dua.js" defer></script>
+</head>
+<body data-page="dua">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="app">
+    <aside class="sidebar" data-sidebar></aside>
+
+    <div class="app__main">
+      <header class="mobile-bar">
+        <a class="brand brand--compact" href="index.html" aria-label="Rahmah — home">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <rect x="7.5" y="7.5" width="17" height="17" stroke="currentColor" stroke-width="1.1"/>
+              <rect x="7.5" y="7.5" width="17" height="17" transform="rotate(45 16 16)" stroke="currentColor" stroke-width="1.1"/>
+              <circle cx="16" cy="16" r="2.2" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="brand__word">Rahmah</span>
+        </a>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to light mode">
+          <span data-theme-icon>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"/>
+            </svg>
+          </span>
+        </button>
+      </header>
+
+      <main id="main" class="page">
+        <header class="page-head reveal">
+          <div class="page-head__lead">
+            <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span>The remembrance</p>
+            <h1 class="page-title">Dua &amp; <em>Dhikr.</em></h1>
+          </div>
+          <div class="page-head__aside">
+            <p class="page-head__arabic" lang="ar" dir="rtl">الدعاء والذكر</p>
+            <p class="page-head__sub">Remember · ask · return</p>
+          </div>
+        </header>
+
+        <section class="dua-section reveal" style="--reveal-delay: 60ms" data-dua-section aria-labelledby="dua-title" aria-busy="true">
+          <div class="section-head section-head--tight">
+            <h2 id="dua-title">Adhkar &amp; du‘a</h2>
+            <p data-dua-count>Static offline collection</p>
+          </div>
+
+          <div class="dua-tabs" role="tablist" aria-label="Dua categories" data-dua-tabs aria-busy="true">
+            <button class="dua-tab" type="button" role="tab" id="dua-tab-morning" aria-selected="true" aria-controls="dua-panel" data-category="morning">
+              Morning<span class="dua-tab__count" aria-hidden="true">—</span>
+            </button>
+            <button class="dua-tab" type="button" role="tab" id="dua-tab-evening" aria-selected="false" aria-controls="dua-panel" data-category="evening">
+              Evening<span class="dua-tab__count" aria-hidden="true">—</span>
+            </button>
+            <button class="dua-tab" type="button" role="tab" id="dua-tab-daily" aria-selected="false" aria-controls="dua-panel" data-category="daily">
+              Daily<span class="dua-tab__count" aria-hidden="true">—</span>
+            </button>
+          </div>
+
+          <div class="dua-loading" data-dua-loading>
+            <span class="spinner" aria-hidden="true"></span>
+            <p>Loading adhkar…</p>
+          </div>
+
+          <div class="dua-error" data-dua-error role="alert" hidden>
+            <p class="dua-error__title">The adhkar could not be loaded.</p>
+            <p>The offline data file is unavailable. Try again.</p>
+            <button class="btn btn--ghost" type="button" data-dua-retry>Try again</button>
+          </div>
+
+          <div class="dua-panel" id="dua-panel" role="tabpanel" data-dua-panel aria-labelledby="dua-tab-morning">
+            <div class="dua-grid" data-dua-list hidden></div>
+          </div>
+
+          <p class="sr-only" role="status" aria-live="polite" data-dua-status></p>
+          <p class="list-note">Curated adhkar · Arabic with transliteration and English · Counts are saved on this device.</p>
+        </section>
+
+        <aside class="phase-note reveal" style="--reveal-delay: 120ms">
+          <span class="phase-note__mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1">
+              <rect x="7" y="7" width="18" height="18"/>
+              <rect x="7" y="7" width="18" height="18" transform="rotate(45 16 16)"/>
+            </svg>
+          </span>
+          <div class="phase-note__body">
+            <p class="eyebrow">Phase 4</p>
+            <h2>Quiet remembrance, ready offline.</h2>
+            <p>Morning, evening, and daily adhkar ship as static JSON. Counters are local; no external API can interrupt your practice.</p>
+          </div>
+          <span class="tag tag--accent">Offline ready</span>
+        </aside>
+      </main>
+
+      <footer class="page-footer">
+        <p>© <span data-year>2026</span> Rahmah. A quiet space for daily practice.</p>
+        <p class="page-footer__meta">Phase 4 · Dua &amp; Dhikr · PWA offline ready</p>
+      </footer>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" data-bottom-nav aria-label="Mobile primary"></nav>
+  <div class="toast" data-toast role="status" aria-live="polite"></div>
+</body>
+</html>

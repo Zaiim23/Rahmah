@@ -1,0 +1,174 @@
+{
+  "categories": [
+    { "id": "morning", "label": "Morning", "arabic": "أذكار الصباح" },
+    { "id": "evening", "label": "Evening", "arabic": "أذكار المساء" },
+    { "id": "daily", "label": "Daily", "arabic": "الأدعية اليومية" }
+  ],
+  "duas": [
+    {
+      "id": "morning-bismillah",
+      "title": "Bismillah — nothing causes harm",
+      "categories": ["morning"],
+      "type": "dhikr",
+      "arabic": "بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ",
+      "transliteration": "Bismillahil-ladhi la yadurru ma‘a ismihi shay‘un fil-ardi wa la fis-sama’i, wa Huwas-Sami‘ul-‘Alim.",
+      "english": "In the name of Allah, with whose name nothing on earth or in heaven can cause harm, and He is the All-Hearing, All-Knowing.",
+      "reference": "Morning adhkar; Sahih Muslim",
+      "repeat": 3
+    },
+    {
+      "id": "ayat-al-kursi",
+      "title": "Ayat al-Kursi",
+      "categories": ["morning", "evening", "daily"],
+      "type": "dua",
+      "arabic": "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ وَلَا يَئُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ",
+      "transliteration": "Allahu la ilaha illa Huwa, Al-Hayyul-Qayyum. La ta‘khudhuhu sinatun wa la nawm. Lahu ma fis-samawati wa ma fil-ard. Man dhal-ladhi yashfa‘u ‘indahu illa bi-idhnih. Ya‘lamu ma bayna aydihim wa ma khalfahum, wa la yuhituna bi shay’in min ‘ilmihi illa bima sha’. Wasi‘a kursiyyuhus-samawati wal-ard, wa la ya‘uduhu hifzuhuma, wa Huwal-‘Aliyyul-‘Azim.",
+      "english": "Allah — there is no deity except Him, the Ever-Living, the Sustainer of all existence. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth. Who can intercede with Him except by His permission? He knows what is before them and what is behind them, and they encompass nothing of His knowledge except what He wills. His Kursi extends over the heavens and the earth, and guarding them does not tire Him. And He is the Most High, the Most Great.",
+      "reference": "Qur’an 2:255",
+      "repeat": 1
+    },
+    {
+      "id": "sayyidul-istighfar",
+      "title": "Sayyidul Istighfar",
+      "categories": ["morning", "evening", "daily"],
+      "type": "dua",
+      "arabic": "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
+      "transliteration": "Allahumma Anta Rabbi la ilaha illa Anta, khalaqtani wa ana ‘abduka, wa ana ‘ala ‘ahdika wa wa‘dika ma-stata‘tu, a‘udhu bika min sharri ma sana‘tu, abu’u laka bi-ni‘matika ‘alayya, wa abu’u laka bi-dhanbi faghfir li fa-innahu la yaghfirudh-dhunuba illa Anta.",
+      "english": "O Allah, You are my Lord; none has the right to be worshipped but You. You created me, and I am Your servant, and I abide by Your covenant and promise as best I can. I seek refuge in You from the evil I have done. I acknowledge Your favour upon me, and I acknowledge my sin; so forgive me, for none forgives sins but You.",
+      "reference": "Sahih al-Bukhari 6306",
+      "repeat": 1
+    },
+    {
+      "id": "rabi-aghfirli",
+      "title": "Rabbi ighfir lī",
+      "categories": ["morning", "evening", "daily"],
+      "type": "dua",
+      "arabic": "رَبِّ اغْفِرْ لِي",
+      "transliteration": "Rabbi ghfir lī.",
+      "english": "My Lord, forgive me.",
+      "reference": "Qur’an 3:16",
+      "repeat": 1
+    },
+    {
+      "id": "evening-amsayna",
+      "title": "Amsaynā with his name",
+      "categories": ["evening"],
+      "type": "dhikr",
+      "arabic": "اللَّهُمَّ إِنِّي أَمْسَيْتُ أُشْهِدُكَ وَأُشْهِدُ حَمَلَةَ عَرْشِكَ وَمَلَائِكَتَكَ وَجَمِيعَ خَلْقِكَ أَنَّكَ أَنْتَ اللَّهُ لَا إِلَٰهَ إِلَّا أَنْتَ وَحْدَكَ لَا شَرِيكَ لَكَ وَأَنَّ مُحَمَّدًا عَبْدُكَ وَرَسُولُكَ",
+      "transliteration": "Allahumma inni amsaytu ushhiduka wa ushhidu hamalata ‘arshika wa mala’ikataka wa jami‘a khalqika annaka Anta Allahu la ilaha illa Anta wahdaka la sharika laka, wa anna Muhammadan ‘abduka wa Rasuluka.",
+      "english": "O Allah, I have reached evening and bear witness that You are Allah, none has the right to be worshipped but You alone, having no partner, and that Muhammad is Your servant and Messenger. I call upon You, those who carry Your Throne, Your angels, and all of Your creation, to witness it.",
+      "reference": "Evening adhkar; Sahih al-Bukhari",
+      "repeat": 1
+    },
+    {
+      "id": "dhikr-subhanallah",
+      "title": "SubhanAllāh",
+      "categories": ["morning", "evening", "daily"],
+      "type": "dhikr",
+      "arabic": "سُبْحَانَ اللَّهِ",
+      "transliteration": "SubhanAllah.",
+      "english": "Glory be to Allah.",
+      "reference": "Qur’an & Sunnah",
+      "repeat": 33
+    },
+    {
+      "id": "dhikr-alhamdulillah",
+      "title": "Alḥamdulillāh",
+      "categories": ["morning", "evening", "daily"],
+      "type": "dhikr",
+      "arabic": "الْحَمْدُ لِلَّهِ",
+      "transliteration": "Alhamdulillah.",
+      "english": "All praise is due to Allah.",
+      "reference": "Qur’an & Sunnah",
+      "repeat": 33
+    },
+    {
+      "id": "dhikr-allahu-akbar",
+      "title": "Allāhu Akbar",
+      "categories": ["morning", "evening", "daily"],
+      "type": "dhikr",
+      "arabic": "اللَّهُ أَكْبَرُ",
+      "transliteration": "Allahu Akbar.",
+      "english": "Allah is the Greatest.",
+      "reference": "Qur’an & Sunnah",
+      "repeat": 33
+    },
+    {
+      "id": "dhikr-subhanallah-wa-bihamdih",
+      "title": "SubhanAllāh wa biḥamdih",
+      "categories": ["morning", "evening", "daily"],
+      "type": "dhikr",
+      "arabic": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+      "transliteration": "SubhanAllahi wa bihamdih.",
+      "english": "Glory and praise be to Allah.",
+      "reference": "Sahih Muslim",
+      "repeat": 100
+    },
+    {
+      "id": "dhikr-la-ilaha-illallah",
+      "title": "Lā ilāha illā Allāh",
+      "categories": ["morning", "evening", "daily"],
+      "type": "dhikr",
+      "arabic": "لَا إِلَٰهَ إِلَّا اللَّهُ",
+      "transliteration": "La ilaha illa Allah.",
+      "english": "There is no deity worthy of worship except Allah.",
+      "reference": "Qur’an & Sunnah",
+      "repeat": 100
+    },
+    {
+      "id": "daily-astaghfirullah",
+      "title": "Astaghfirullāh",
+      "categories": ["daily"],
+      "type": "dhikr",
+      "arabic": "أَسْتَغْفِرُ اللَّهَ",
+      "transliteration": "Astaghfirullah.",
+      "english": "I ask Allah for forgiveness.",
+      "reference": "Qur’an & Sunnah",
+      "repeat": 1
+    },
+    {
+      "id": "daily-rabi-zidni-ilma",
+      "title": "Rabbī zidnī ‘ilmā",
+      "categories": ["daily"],
+      "type": "dua",
+      "arabic": "رَبِّ زِدْنِي عِلْمًا",
+      "transliteration": "Rabbi zidni ‘ilman.",
+      "english": "My Lord, increase me in knowledge.",
+      "reference": "Qur’an 20:114",
+      "repeat": 1
+    },
+    {
+      "id": "daily-rabbana-atina",
+      "title": "Rabbanā ātinā",
+      "categories": ["daily"],
+      "type": "dua",
+      "arabic": "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
+      "transliteration": "Rabbana atina fid-dunya hasanatan wa fil-akhirati hasanatan wa qina ‘adhaban-nar.",
+      "english": "Our Lord, give us good in this world and good in the Hereafter, and save us from the punishment of the Fire.",
+      "reference": "Qur’an 2:201",
+      "repeat": 1
+    },
+    {
+      "id": "daily-inna-lillahi",
+      "title": "Innā lillāhi wa innā ilayhi rāji‘ūn",
+      "categories": ["daily"],
+      "type": "dhikr",
+      "arabic": "إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ",
+      "transliteration": "Inna lillahi wa inna ilayhi raji‘un.",
+      "english": "Indeed, we belong to Allah, and indeed to Him we will return.",
+      "reference": "Qur’an 2:156",
+      "repeat": 1
+    },
+    {
+      "id": "daily-hayy",
+      "title": "Yā Ḥayyu Yā Qayyūm",
+      "categories": ["daily"],
+      "type": "dua",
+      "arabic": "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ",
+      "transliteration": "Ya Hayyu Ya Qayyum, bi-rahmatika astaghithu.",
+      "english": "O Ever-Living, O Sustainer, in Your mercy I seek help.",
+      "reference": "Daily dua",
+      "repeat": 1
+    }
+  ]
+}
