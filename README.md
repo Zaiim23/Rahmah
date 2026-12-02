@@ -2,6 +2,8 @@
 
 Multi-page web app for daily Islamic practice: prayer times, Qur'an, hadith, dua and dhikr, and small utilities.
 
+**[Live Demo](https://zaiim23.github.io/Rahmah/)**
+
 ## Tech stack
 
 - HTML5
