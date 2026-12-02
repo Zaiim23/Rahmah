@@ -186,15 +186,10 @@
             : '<p class="dua-card__reference">' + type + "</p>") +
           '<button class="dhikr-counter" type="button" data-counter data-dua-id="' +
           escapeHTML(dua.id) +
-          '" aria-label="' +
-          escapeHTML(
-            "Increment count for " +
-              (dua.title || "dua") +
-              ". Current count " +
-              count +
-              "."
-          ) +
           '" title="Tap to count">' +
+          '<span class="sr-only">Increment count for ' +
+          escapeHTML(dua.title || "dua") +
+          "</span>" +
           '<span class="dhikr-counter__label" aria-hidden="true">Count</span>' +
           '<span class="dhikr-counter__count" aria-live="polite" data-counter-count>' +
           count +
@@ -236,15 +231,6 @@
     if (countElement) {
       countElement.textContent = String(next);
     }
-
-    button.setAttribute(
-      "aria-label",
-      "Increment count for " +
-        ((dua && dua.title) || "dua") +
-        ". Current count " +
-        next +
-        "."
-    );
 
     if (card) {
       card.classList.add("is-counted");
