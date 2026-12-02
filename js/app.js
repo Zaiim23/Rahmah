@@ -1645,6 +1645,26 @@
     });
   }
 
+  function registerServiceWorker() {
+    if (!("serviceWorker" in navigator)) {
+      return;
+    }
+
+    function register() {
+      navigator.serviceWorker
+        .register("service-worker.js")
+        .catch(function (error) {
+          console.warn("Rahmah service worker registration failed:", error);
+        });
+    }
+
+    if (document.readyState === "complete") {
+      register();
+    } else {
+      window.addEventListener("load", register, { once: true });
+    }
+  }
+
   /* ---------- Boot ---------- */
   function init() {
     renderNavigation();
@@ -1657,6 +1677,7 @@
     initZakatCalculator();
     initHalalScanner();
     initQiblaCompass();
+    registerServiceWorker();
 
     window.addEventListener("storage", function (event) {
       if (event.key === STORAGE_KEYS.settings) {

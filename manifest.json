@@ -1,0 +1,49 @@
+{
+  "id": "./",
+  "name": "Rahmah",
+  "short_name": "Rahmah",
+  "description": "A quiet, considered home for daily Islamic practice — prayer times, Qur’an, hadith, dua, and tools.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#0B1315",
+  "background_color": "#0B1315",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["lifestyle", "religion", "productivity"],
+  "icons": [
+    {
+      "src": "assets/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Daily Ayah",
+      "short_name": "Ayah",
+      "url": "./index.html",
+      "icons": [{ "src": "assets/icon-192.svg", "sizes": "192x192", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Dua & Dhikr",
+      "short_name": "Dua",
+      "url": "./dua.html",
+      "icons": [{ "src": "assets/icon-192.svg", "sizes": "192x192", "type": "image/svg+xml" }]
+    }
+  ]
+}
