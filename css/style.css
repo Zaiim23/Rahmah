@@ -833,6 +833,18 @@ html[data-theme="dark"] .theme-switch__thumb {
   transform: translateX(3px);
 }
 
+.text-link--button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.text-link--button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 /* ---------- 10. Cards ---------- */
 .card {
   position: relative;
@@ -1854,6 +1866,7 @@ html[data-theme="dark"] .theme-switch__thumb {
 /* ---------- 15. Hadith ---------- */
 .hadith-featured {
   position: relative;
+  scroll-margin-top: 82px;
   margin-bottom: 32px;
   padding: 26px;
   overflow: hidden;
@@ -1893,15 +1906,44 @@ html[data-theme="dark"] .theme-switch__thumb {
   align-items: center;
 }
 
+.hadith-featured__grid--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.hadith-featured__body {
+  position: relative;
+}
+
+.hadith-featured__body.is-collapsed {
+  max-height: 440px;
+  overflow: hidden;
+}
+
+.hadith-featured__body.is-collapsed::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  height: 110px;
+  background: linear-gradient(to bottom, transparent, var(--surface));
+  pointer-events: none;
+}
+
 .hadith-featured blockquote {
-  max-width: 530px;
+  max-width: 600px;
   margin-bottom: 18px;
   color: var(--text);
   font-family: var(--font-serif);
-  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+  font-size: clamp(1.15rem, 1.7vw, 1.45rem);
   font-weight: 400;
-  letter-spacing: -0.025em;
-  line-height: 1.45;
+  letter-spacing: -0.02em;
+  line-height: 1.55;
+}
+
+.hadith-featured blockquote p + p {
+  margin-top: 0.7em;
 }
 
 .hadith-featured__attribution {
@@ -1925,8 +1967,8 @@ html[data-theme="dark"] .theme-switch__thumb {
   border-right: 1px solid var(--accent-border);
   color: var(--text-soft);
   font-family: var(--font-arabic);
-  font-size: clamp(1.55rem, 2.6vw, 2.1rem);
-  line-height: 2;
+  font-size: clamp(1.35rem, 2.1vw, 1.75rem);
+  line-height: 1.95;
   text-align: right;
 }
 
@@ -1934,20 +1976,45 @@ html[data-theme="dark"] .theme-switch__thumb {
   position: relative;
   z-index: 1;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 12px 16px;
   margin-top: 26px;
   padding-top: 15px;
   border-top: 1px solid var(--border-soft);
 }
 
 .hadith-featured__foot p {
+  max-width: 58ch;
   color: var(--faint);
   font-family: var(--font-serif);
   font-size: 11.5px;
   font-style: italic;
   line-height: 1.5;
+}
+
+.hadith-featured__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
+.hadith-featured__expand svg {
+  transition: transform 0.2s var(--ease);
+}
+
+.hadith-featured__expand[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.hadith-featured__expand:hover svg {
+  transform: translateX(0);
+}
+
+.hadith-featured__expand[aria-expanded="true"]:hover svg {
+  transform: rotate(180deg);
 }
 
 .hadith-featured__mark {
@@ -1966,6 +2033,44 @@ html[data-theme="dark"] .theme-switch__thumb {
   height: 100%;
 }
 
+.hadith-featured__loading {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 170px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.hadith-featured__error {
+  position: relative;
+  z-index: 1;
+  max-width: 48ch;
+  padding: 18px 0 22px;
+}
+
+.hadith-featured__error-title {
+  margin-bottom: 4px;
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.hadith-featured__error-copy {
+  margin-bottom: 16px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
 .collections-section {
   margin-bottom: 8px;
 }
@@ -1976,16 +2081,52 @@ html[data-theme="dark"] .theme-switch__thumb {
 
 .collection-row {
   display: grid;
+  width: 100%;
   grid-template-columns: 42px minmax(0, 1.7fr) minmax(0, 1fr) 108px 78px;
   align-items: center;
   gap: 18px;
   padding: 15px 8px;
+  border: 0;
   border-bottom: 1px solid var(--border-soft);
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  appearance: none;
   transition: background-color 0.2s var(--ease);
 }
 
 .collection-row:hover {
   background: var(--surface);
+}
+
+.collection-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  background: var(--surface);
+}
+
+.collection-row.is-active {
+  background: var(--accent-soft);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.collection-row.is-active .collection-row__index,
+.collection-row.is-active .collection-row__author,
+.collection-row.is-active .collection-row__count,
+.collection-row.is-active .tag--quiet {
+  color: var(--muted);
+}
+
+.collection-row:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.collection-row:disabled:hover {
+  background: transparent;
 }
 
 .collection-row__index {
@@ -1996,7 +2137,8 @@ html[data-theme="dark"] .theme-switch__thumb {
   line-height: 1.5;
 }
 
-.collection-row__name h3 {
+.collection-row__name h3,
+.collection-row__title {
   font-family: var(--font-serif);
   font-size: 17.5px;
   font-weight: 500;
@@ -2004,11 +2146,20 @@ html[data-theme="dark"] .theme-switch__thumb {
   line-height: 1.35;
 }
 
-.collection-row__name p {
+.collection-row__title {
+  display: block;
+}
+
+.collection-row__name p,
+.collection-row__author {
   margin-top: 1px;
   color: var(--faint);
   font-size: 10px;
   line-height: 1.5;
+}
+
+.collection-row__author {
+  display: block;
 }
 
 .collection-row__arabic {
@@ -2036,8 +2187,64 @@ html[data-theme="dark"] .theme-switch__thumb {
   letter-spacing: 0;
 }
 
+.collection-row__action {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  justify-self: end;
+}
+
+.collection-row__go {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  color: var(--faint);
+  transition:
+    color 0.2s var(--ease),
+    transform 0.2s var(--ease);
+}
+
+.collection-row:hover .collection-row__go,
+.collection-row:focus-visible .collection-row__go,
+.collection-row.is-active .collection-row__go {
+  color: var(--accent);
+  transform: translateX(2px);
+}
+
 .collection-row .tag {
   justify-self: end;
+}
+
+.collection-loading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 22px 8px;
+  border-bottom: 1px solid var(--border-soft);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.collection-loading--error {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px 8px;
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  letter-spacing: 0;
+  line-height: 1.6;
+  text-transform: none;
+}
+
+.collection-loading--error p {
+  max-width: 48ch;
 }
 
 .list-note {
@@ -3703,7 +3910,7 @@ body.has-audio-player .toast {
   }
 
   .collection-row {
-    grid-template-columns: 36px minmax(0, 1.6fr) minmax(0, 1fr) 92px 70px;
+    grid-template-columns: 36px minmax(0, 1.6fr) minmax(0, 1fr) 92px 82px;
     gap: 14px;
   }
 }
@@ -3960,6 +4167,10 @@ body.has-audio-player .toast {
     grid-area: tag;
   }
 
+  .collection-row__action {
+    grid-area: tag;
+  }
+
   .phase-note {
     flex-wrap: wrap;
     gap: 16px;
@@ -4116,11 +4327,11 @@ body.has-audio-player .toast {
   }
 
   .hadith-featured blockquote {
-    font-size: 1.35rem;
+    font-size: 1.2rem;
   }
 
   .hadith-featured__arabic {
-    font-size: 1.5rem;
+    font-size: 1.35rem;
     line-height: 1.9;
   }
 

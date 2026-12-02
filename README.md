@@ -2,7 +2,7 @@
 
 **A quiet, considered home for daily Islamic practice.**
 
-Rahmah is a multi-page web app built with vanilla HTML5, CSS3, and modern JavaScript. It brings prayer times, a curated Qur'an library, hadith collections, and everyday tools into one calm interface — no frameworks, no build step, no backend.
+Rahmah is a multi-page web app built with vanilla HTML5, CSS3, and modern JavaScript. It brings prayer times, a Qur'an reader, hadith collections, and everyday tools into one calm interface — no frameworks, no build step, no backend.
 
 The visual language is deliberately restrained: midnight teal and sand, soft copper, Lora, Inter, IBM Plex Mono, sharp 1px rules, and an eight-point geometric star.
 
@@ -10,7 +10,7 @@ The visual language is deliberately restrained: midnight teal and sand, soft cop
 
 ## Phase 1 · Foundation
 
-This is the first working phase of Rahmah. The shell, design system, theming, prayer dashboard, settings, and Qur'an search are functional. The Qur'an, Hadith, and Tools pages are curated previews rather than complete readers.
+This is the first working phase of Rahmah. The shell, design system, theming, prayer dashboard, settings, and Qur'an search are functional.
 
 ### What works now
 
@@ -19,8 +19,8 @@ This is the first working phase of Rahmah. The shell, design system, theming, pr
 | **Shared shell** | Desktop sidebar, mobile bottom navigation, active-page states, skip link, live year |
 | **Dashboard** | Next prayer, live countdown, six-prayer rail, Hijri and Gregorian dates, qibla bearing, daily ayah, explore links |
 | **Prayer data** | AlAdhan API, location-aware times, timezone-safe countdown, localStorage cache, offline fallback, tomorrow's Fajr after Isha |
-| **Qur'an** | 12 curated surah cards, search by name/number/meaning, Meccan/Medinan filter, `/` focus shortcut |
-| **Hadith** | Featured hadith and eight collection rows as a Phase 1 preview |
+| **Qur'an** | 12 curated surah cards, search by name/number/meaning, Meccan/Medinan filter, `/` focus shortcut; live reader in Phase 2 below |
+| **Hadith** | Phase 1 preview; live random-narration reader in Phase 2 below |
 | **Tools** | Zakat, halal, and qibla cards as a Phase 1 preview |
 | **Settings** | Location presets, geolocation, calculation method, Asr school, 12/24-hour time, theme, restore defaults |
 | **Theming** | Seamless dark/light switch, CSS variables, localStorage persistence, no flash on load, cross-tab sync |
@@ -28,11 +28,32 @@ This is the first working phase of Rahmah. The shell, design system, theming, pr
 
 ### Phase 1 boundaries
 
-- The Qur'an page is a **curated shelf**, not the full mushaf. The complete index, translations, recitation, and bookmarks are Phase 2.
-- The Hadith page presents a **featured narration and collection overview**; the searchable reader is Phase 2.
 - The Tools page presents **designed placeholders**; the calculators and compass are Phase 2.
 - Prayer times require a network connection on the first visit. After that, the last successful response is kept in `localStorage` and shown with an offline note if the API cannot be reached.
 - There is no service worker yet, so the app shell itself is not cached for offline use.
+
+---
+
+## Phase 2 · Live Qur’an & Hadith
+
+### Qur’an reader
+
+- **Surah detail view.** `quran.html` cards link to `surah.html?surah=N`, a dedicated reader with a surah selector, previous/next pager, and deep links for any of the 114 chapters.
+- **Arabic + translation.** Uthmani Arabic in Amiri with a full English translation. Verses are fetched from `https://api.quran.com/api/v4/verses/by_chapter/{chapter_number}?fields=text_uthmani&translations=131,20&language=en`.
+- **Translation fallback.** Translation `131` (The Clear Quran · Dr. Mustafa Khattab) is used when present; otherwise it falls back to `20` (Saheeh International) and shows the actual translation name. Quran.com footnote markup is stripped.
+- **Recitation.** Verse-by-verse audio from recitation `7` (Mishary Rashid Alafasy) resolves against `https://verses.quran.com/`. A fixed player bar offers play/pause, previous/next verse, progress, current verse, time, auto-advance, and close; per-verse play buttons highlight the active ayah. If audio cannot be reached, text reading still works.
+- **Resilience.** Loading skeletons, error/retry state, request timeouts, HTML sanitization, and reduced-motion handling. The reader stacks at `1180px` and is fully responsive in dark and light themes.
+- **Page modules.** `js/quran.js` drives the reader; `js/api.js` exposes `getQuranChapter`, `getQuranAudio`, and `getQuranChapters`.
+
+### Hadith library
+
+- **Live featured narration.** The featured card on `hadith.html` loads a random hadith and displays Arabic text, English translation, narrator, reference, chapter context, and recorded grading metadata. **Another narration** shuffles within the current collection; long narrations expand with **Read full narration**.
+- **Six collections.** `js/hadith.js` fetches each collection’s `books.json` and renders live chapter/narration counts. Clicking a collection row opens a random narration from that book: **Sahih al-Bukhari**, **Sahih Muslim**, **Sunan Abi Dawud**, **Jami‘ at-Tirmidhi**, **Sunan an-Nasa’i**, **Sunan Ibn Majah**.
+- **Authentic source.** Texts come from the free [Islamic Content API](https://github.com/BilalMohammedDev/islamic-content-api), base `https://raw.githubusercontent.com/BilalMohammedDev/islamic-content-api/json-islamic/api/`.
+- **No full-file downloads.** `getRandomHadith()` reads each collection’s `data/{slug}/hadiths.json` with HTTP **Range** requests. It reads a 1.2 MB window, finds a complete narration object, and `JSON.parse`s it; the collection’s size is cached. The server must support partial `206` responses. Four random attempts are made before an error state appears.
+- **Grading, not invented authenticity.** `grades` metadata (`grade`, `graded_by`) is shown when present; otherwise the card says **Grade not listed**. Narrator is extracted from the English opening where available and omitted when it cannot be identified. Reference is `{collection} {hadithNumber}`.
+- **Resilience.** Loading spinners, error/retry states, accessible live regions, `aria-current` on the active collection, keyboard-operable rows, and per-collection failure handling.
+- **Page module.** `js/hadith.js` drives the page; `js/api.js` exposes `getHadithCollections`, `getRandomHadith`, and `hadithCollections`, and sanitizes HTML to safe text paragraphs.
 
 ---
 
@@ -49,7 +70,7 @@ Open [http://localhost:4173](http://localhost:4173).
 
 A local server is recommended over opening the HTML files directly: it gives you a secure context for geolocation and avoids browser restrictions around network requests from `file://` pages. Any static server works — VS Code Live Server, `npx serve`, or similar.
 
-The first load needs internet access for the Google Fonts files and the AlAdhan prayer-times request.
+The first load needs internet access for the Google Fonts files and the AlAdhan prayer-times request. The Qur’an reader and Hadith library need a network connection to fetch their texts, audio, and grading metadata.
 
 ---
 
@@ -59,14 +80,17 @@ The first load needs internet access for the Google Fonts files and the AlAdhan 
 Rahmah/
 ├── index.html          # Dashboard: prayer hero, daily ayah, dates, qibla
 ├── quran.html          # Curated surah library with search and filter
-├── hadith.html         # Featured hadith and collection overview
+├── surah.html          # Full surah reader: Arabic, translation, recitation
+├── hadith.html         # Live random-narration reader + collection index
 ├── tools.html          # Zakat, halal, and qibla preview cards
 ├── settings.html       # Location, calculation, time format, theme
 ├── css/
 │   └── style.css       # Tokens, themes, layout, components, responsive rules
 ├── js/
-│   ├── api.js          # AlAdhan client, cache, timeout, offline fallback
-│   └── app.js          # Shell, navigation, theme, dashboard, settings, search
+│   ├── api.js          # Prayer + Qur’an + Hadith clients, cache, timeouts
+│   ├── app.js          # Shell, navigation, theme, dashboard, settings, search
+│   ├── quran.js        # Surah reader, verse rendering, recitation player
+│   └── hadith.js       # Collection index, random narration, grading UI
 ├── assets/
 │   └── favicon.svg     # Copper eight-point star
 └── README.md
@@ -135,9 +159,9 @@ The pages share one shell. Navigation is injected into `<aside data-sidebar>` an
 - Skip-to-content link on every page
 - Semantic landmarks (`main`, `nav`, `header`, `footer`)
 - Visible focus states and keyboard-operable controls
-- `aria-current="page"` on the active navigation item
+- `aria-current="page"` on the active navigation item; `aria-current="true"` on the active hadith collection
 - `aria-pressed` on theme and time-format controls
-- Live status regions for prayer loading and toasts
+- Live status regions for prayer loading, Qur’an/Hadith loading and errors, and toasts
 - WCAG AA contrast verified in both dark and light themes (Lighthouse accessibility: 100)
 - `/` focuses the Qur'an search field; `Escape` clears and blurs it
 
@@ -145,8 +169,8 @@ The pages share one shell. Navigation is injected into `<aside data-sidebar>` an
 
 ## Roadmap
 
-- **Qur'an:** full 114-surah index, translations, transliteration, audio, bookmarks, and last-read position
-- **Hadith:** searchable collections with grading, narrator information, and chapter navigation
+- **Qur'an:** last-read position, verse search, transliteration, bookmarks, and additional reciters
+- **Hadith:** searchable chapter readers, narrator notes, and chapter navigation
 - **Tools:** working zakat calculator, halal ingredient reference, and a live qibla compass
 - **Prayer:** monthly timetable, adhan notifications, and additional calculation conventions
 - **Platform:** service worker for an offline-first shell, installable PWA, and saved location profiles
@@ -157,6 +181,8 @@ The pages share one shell. Navigation is injected into `<aside data-sidebar>` an
 ## Credits
 
 - Prayer times: [AlAdhan](https://aladhan.com) — a free, open prayer-times API
+- Qur’an text, translation, and recitation: [Quran.com](https://quran.com); translation 131 (The Clear Quran · Dr. Mustafa Khattab), fallback 20 (Saheeh International); recitation by Mishary Rashid Alafasy
+- Hadith: [Islamic Content API](https://github.com/BilalMohammedDev/islamic-content-api) — six canonical collections, served from GitHub with byte-range reads
 - Fonts: Lora, Inter, IBM Plex Mono, and Amiri via [Google Fonts](https://fonts.google.com)
 - Built with vanilla HTML, CSS, and JavaScript
 

@@ -597,7 +597,8 @@ window.RahmahAPI = (function () {
   function cleanNarrator(value) {
     return String(value || "")
       .replace(/^narrated\s+/i, "")
-      .replace(/^it was narrated\s+(that|from)\s+/i, "")
+      .replace(/^it (?:was|is) narrated\s+(?:that|from|on the authority of)\s+/i, "")
+      .replace(/\s+that$/i, "")
       .replace(/\s*[:,]\s*$/, "")
       .replace(/\s+/g, " ")
       .trim();
@@ -609,39 +610,47 @@ window.RahmahAPI = (function () {
     }
 
     const first = paragraphs[0];
-    const narrated = /^Narrated\s+(.+?)(?::\s*|$)/i.exec(first);
+    const narrated = /^Narrated\s+([^:]{2,80}?):\s*/i.exec(first);
 
     if (narrated) {
-      const colon = first.indexOf(":");
       return {
         narrator: cleanNarrator(narrated[1]),
-        body: [colon === -1 ? "" : first.slice(colon + 1).trim()]
+        body: [first.slice(narrated[0].length).trim()]
           .concat(paragraphs.slice(1))
           .filter(Boolean)
       };
     }
 
-    const itWas = /^It was narrated (?:that|from)\s+(.+?)(?:\s+(?:said|reported|narrated)\b|[,:])/i.exec(
-      first
-    );
+    const itWas =
+      /^It (?:was|is) narrated\s+(?:that|from|on the authority of)\s+(.+?)(?:\s+(?:said|reported|narrated|that)\b|[:,])/i.exec(
+        first
+      );
+
     if (itWas) {
+      const narrator = cleanNarrator(itWas[1]);
       return {
-        narrator: cleanNarrator(itWas[1]),
+        narrator: /^(the prophet|the messenger)/i.test(narrator)
+          ? "The Prophet Muhammad ﷺ"
+          : narrator,
         body: paragraphs.slice()
       };
     }
 
-    const said = /^(.{2,90}?)\s+(?:said|reported|narrated)\b/i.exec(first);
-    if (said) {
-      return {
-        narrator: cleanNarrator(said[1]),
-        body: paragraphs.slice()
-      };
-    }
-
-    if (/^(the prophet|the messenger)/i.test(first)) {
+    if (/^(the prophet|the messenger|allah['’]s messenger|the apostle)/i.test(first)) {
       return {
         narrator: "The Prophet Muhammad ﷺ",
+        body: paragraphs.slice()
+      };
+    }
+
+    const said = /^(.{2,70}?)\s+(?:said|reported|narrated)\b/i.exec(first);
+
+    if (
+      said &&
+      !/^(it|that|this|he|she|they|we|a man|a woman)\b/i.test(said[1].trim())
+    ) {
+      return {
+        narrator: cleanNarrator(said[1]),
         body: paragraphs.slice()
       };
     }
