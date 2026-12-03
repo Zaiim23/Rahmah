@@ -960,8 +960,116 @@
     }
   }
 
+  /* ---------- Local E-number lookup ---------- */
+  let enumberDatabase = [];
+  let enumberDisclaimer = "General guide only. Verify ingredients and sourcing with the manufacturer.";
+  let enumberError = "";
+
+  function normalizeEnumber(value) {
+    const raw = String(value || "").trim().toUpperCase().replace(/\s+/g, "");
+    if (!raw) {
+      return "";
+    }
+
+    return /^\d+$/.test(raw) ? "E" + raw : raw;
+  }
+
+  function enumberStatusClass(status) {
+    if (status === "Haram") {
+      return "tag--danger";
+    }
+
+    return status === "Halal" ? "tag--accent" : "tag--quiet";
+  }
+
+  function renderEnumber(form) {
+    const result = form.querySelector("[data-enumber-result]");
+    const input = form.querySelector("[name=\"enumber\"]");
+    if (!result || !input) {
+      return;
+    }
+
+    const code = normalizeEnumber(input.value);
+    if (!code) {
+      result.hidden = true;
+      result.innerHTML = "";
+      return;
+    }
+
+    const entry = enumberDatabase.find(function (item) {
+      return item.code === code;
+    });
+    const disclaimer = escapeHTML(enumberDisclaimer);
+
+    if (enumberError) {
+      result.innerHTML =
+        "<p class=\"enumber-result__name\">E-number list unavailable</p><p class=\"enumber-result__note\">" +
+        escapeHTML(enumberError) + "</p>";
+      result.hidden = false;
+      return;
+    }
+
+    if (entry) {
+      result.innerHTML =
+        "<div class=\"enumber-result__top\"><strong>" + escapeHTML(entry.code) + "</strong>" +
+        "<span class=\"tag " + enumberStatusClass(entry.status) + "\">" + escapeHTML(entry.status) + "</span></div>" +
+        "<p class=\"enumber-result__name\">" + escapeHTML(entry.name || "Unnamed additive") + "</p>" +
+        (entry.notes ? "<p class=\"enumber-result__note\">" + escapeHTML(entry.notes) + "</p>" : "") +
+        "<p class=\"enumber-result__note\">" + disclaimer + "</p>";
+    } else {
+      result.innerHTML =
+        "<p class=\"enumber-result__name\">No local match for " + escapeHTML(code) + "</p>" +
+        "<p class=\"enumber-result__note\">No entry in the local E-number list. Review the ingredients list.</p>" +
+        "<p class=\"enumber-result__note\">" + disclaimer + "</p>";
+    }
+
+    result.hidden = false;
+  }
+
+  async function loadEnumberDatabase(form) {
+    try {
+      const response = await fetch("data/e-numbers.json", { credentials: "same-origin" });
+      if (!response.ok) {
+        throw new Error("The E-number list responded with status " + response.status + ".");
+      }
+
+      const data = await response.json();
+      enumberDatabase = Array.isArray(data.numbers) ? data.numbers : [];
+      enumberDisclaimer = data.disclaimer || enumberDisclaimer;
+      enumberError = "";
+    } catch (error) {
+      enumberDatabase = [];
+      enumberError = "The local E-number data could not be loaded.";
+    }
+
+    renderEnumber(form);
+  }
+
+  function initEnumberLookup(form) {
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      renderEnumber(form);
+    });
+
+    form.addEventListener("input", function () {
+      renderEnumber(form);
+    });
+
+    form.addEventListener("change", function () {
+      renderEnumber(form);
+    });
+
+    loadEnumberDatabase(form);
+  }
+
   function initHalalScanner() {
     const form = $("[data-halal-form]");
+    const enumberForm = $("[data-enumber-form]");
+
+    if (enumberForm) {
+      initEnumberLookup(enumberForm);
+    }
+
     if (!form) {
       return;
     }

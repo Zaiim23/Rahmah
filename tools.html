@@ -180,6 +180,19 @@
               </article>
             </form>
 
+            <form class="halal-enumber" data-enumber-form novalidate>
+              <div class="field-grid field-grid--single">
+                <div class="field">
+                  <label for="halal-enumber">E-number</label>
+                  <input class="input" id="halal-enumber" name="enumber" type="search" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="E471" data-enumber-input>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button class="btn btn--ghost" type="submit">Check E-number</button>
+              </div>
+              <div class="enumber-result" data-enumber-result role="status" aria-live="polite" hidden></div>
+            </form>
+
             <div class="tool-card__foot">
               <span class="tool-status"><span class="status-dot" aria-hidden="true"></span>Open Food Facts</span>
               <span class="tool-card__glyph" aria-hidden="true">

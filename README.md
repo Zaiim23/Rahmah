@@ -54,7 +54,7 @@ Rahmah/
 - **Hadith:** six collections, live `books.json` counts, random narration, Arabic, English, narrator, reference, grading metadata. HTTP Range reads; no full-file download.
 - **Dua & Dhikr:** static `data/duas.json`, Morning/Evening/Daily tabs, Arabic, transliteration, English, reference, local counter.
 - **Zakat:** cash, investments, gold grams, silver grams; static Nisab and rates below.
-- **Halal scanner:** simulated UI; no live barcode database.
+- **Halal scanner:** Open Food Facts barcode lookup, full ingredients, additives, labels, halal verdict; local E-number list.
 - **Qibla compass:** local Kaaba bearing; optional `deviceorientation`.
 - **Settings:** location, calculation method, Asr school, time format, theme, reset.
 - **PWA:** offline shell, cached fonts/assets/data, `beforeinstallprompt`, `appinstalled`, iOS meta tags, icons.
@@ -100,8 +100,8 @@ Optional `window.addEventListener("deviceorientation", ...)`. `webkitCompassHead
 - `manifest.json`: `name` `Rahmah`, `short_name` `Rahmah`, `theme_color` `#0B1315`, `background_color` `#0B1315`, `display` `standalone`, `start_url` `./index.html`, `scope` `./`, SVG icons, shortcuts.
 - `<link rel="manifest" href="manifest.json">` on every page.
 - `service-worker.js` registered by `js/app.js`.
-- Cache name: `rahmah-pwa-v7`.
-- Cached: app shell, HTML, CSS, JS, `data/duas.json`, icons, Google Fonts.
+- Cache name: `rahmah-pwa-v11`.
+- Cached: app shell, HTML, CSS, JS, `data/duas.json`, `data/e-numbers.json`, icons, Google Fonts.
 - Not cached: prayer, Qur'an, hadith, audio, external API responses.
 - Navigation: network-first, offline cache fallback.
 - `Install App`: `beforeinstallprompt`, `event.preventDefault()`, `event.prompt()`, `appinstalled`; hidden in standalone mode.

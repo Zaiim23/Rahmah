@@ -4,8 +4,8 @@
    Live prayer/Qur’an/Hadith API responses are deliberately NOT cached.
    ========================================================================== */
 
-const CACHE_NAME = "rahmah-pwa-v10";
-const CACHE_VERSION = "10";
+const CACHE_NAME = "rahmah-pwa-v11";
+const CACHE_VERSION = "11";
 
 const FONT_STYLESHEET_URL =
   "https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap";
@@ -27,6 +27,7 @@ const CORE_ASSETS = [
   "js/hadith.js",
   "js/dua.js",
   "data/duas.json",
+  "data/e-numbers.json",
   "assets/favicon.svg",
   "assets/icon-192.svg",
   "assets/icon-512.svg",
