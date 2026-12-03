@@ -100,7 +100,7 @@ Optional `window.addEventListener("deviceorientation", ...)`. `webkitCompassHead
 - `manifest.json`: `name` `Rahmah`, `short_name` `Rahmah`, `theme_color` `#0B1315`, `background_color` `#0B1315`, `display` `standalone`, `start_url` `./index.html`, `scope` `./`, SVG icons, shortcuts.
 - `<link rel="manifest" href="manifest.json">` on every page.
 - `service-worker.js` registered by `js/app.js`.
-- Cache name: `rahmah-pwa-v19`.
+- Cache name: `rahmah-pwa-v20`.
 - Cached: app shell, HTML, CSS, JS, `data/duas.json`, `data/e-numbers.json`, icons, Google Fonts.
 - Not cached: prayer, Qur'an, hadith, audio, external API responses.
 - Navigation: network-first, offline cache fallback.
@@ -108,6 +108,15 @@ Optional `window.addEventListener("deviceorientation", ...)`. `webkitCompassHead
 - iOS: `apple-mobile-web-app-capable`, `apple-mobile-web-app-status-bar-style`, `apple-mobile-web-app-title`, `apple-touch-icon`.
 - Mobile: `viewport-fit=cover`, `theme-color`, `mobile-web-app-capable`.
 - All HTML pages include `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`.
+
+## APIs Used
+
+- **AlAdhan** - prayer times, `https://api.aladhan.com/v1`
+- **Quran.com API** - Qur'an text, translations, random verses, recitation, `https://api.quran.com/api/v4`; audio `https://verses.quran.com/`
+- **Islamic Content API** - hadith collections, `https://raw.githubusercontent.com/BilalMohammedDev/islamic-content-api/json-islamic/api/`
+- **BigDataCloud** - reverse geocoding, `https://api.bigdatacloud.net/data/reverse-geocode-client`
+- **Open Food Facts** - halal scanner barcode lookup, `https://world.openfoodfacts.org/api/v3/product`
+- **Open-Meteo** - city search autocomplete, `https://geocoding-api.open-meteo.com/v1/search`
 
 ## Data sources
 
