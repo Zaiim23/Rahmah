@@ -87,11 +87,13 @@
     refs.tabs.innerHTML = state.categories
       .map(function (category) {
         const selected = category.id === state.activeCategory;
+        const label = category.label || CATEGORY_LABELS[category.id] || category.id;
         const count = state.duas.filter(function (dua) {
           return isInCategory(dua, category.id);
         }).length;
 
         return (
+          '<div class="dua-category" role="presentation">' +
           '<button class="dua-tab" type="button" role="tab" id="dua-tab-' +
           escapeHTML(category.id) +
           '" aria-selected="' +
@@ -101,11 +103,15 @@
           '" data-category="' +
           escapeHTML(category.id) +
           '">' +
-          escapeHTML(category.label || CATEGORY_LABELS[category.id] || category.id) +
+          escapeHTML(label) +
           '<span class="dua-tab__count" aria-hidden="true">' +
           count +
           "</span>" +
-          "</button>"
+          "</button>" +
+          '<button class="dua-reset" type="button" data-reset-category="' +
+          escapeHTML(category.id) +
+          '" aria-label="Reset counts for ' + escapeHTML(label) + '">Reset</button>' +
+          "</div>"
         );
       })
       .join("");
@@ -116,6 +122,20 @@
       return dua.categories.indexOf(category) !== -1;
     }
     return dua.category === category;
+  }
+
+  function resetCategory(category) {
+    const ids = state.duas
+      .filter(function (dua) { return isInCategory(dua, category); })
+      .map(function (dua) { return dua.id; });
+
+    ids.forEach(function (id) {
+      delete state.counts[id];
+    });
+
+    saveCounts();
+    renderList();
+    setStatus("Reset counts for " + (CATEGORY_LABELS[category] || category) + ".");
   }
 
   function getVisibleDuas() {
@@ -369,6 +389,12 @@
     loadCounts();
 
     refs.tabs && refs.tabs.addEventListener("click", function (event) {
+      const resetButton = event.target.closest("[data-reset-category]");
+      if (resetButton) {
+        resetCategory(resetButton.dataset.resetCategory);
+        return;
+      }
+
       const button = event.target.closest("[data-category]");
       if (!button) {
         return;
