@@ -1537,10 +1537,6 @@ html[data-theme="dark"] .theme-switch__thumb {
   text-transform: uppercase;
 }
 
-.explore-actions {
-  margin-top: 14px;
-}
-
 .explore-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -1551,12 +1547,16 @@ html[data-theme="dark"] .theme-switch__thumb {
   display: flex;
   align-items: center;
   gap: 13px;
+  width: 100%;
   padding: 15px 16px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: transparent;
   color: inherit;
+  font: inherit;
+  text-align: left;
   text-decoration: none;
+  cursor: pointer;
   transition:
     border-color 0.2s var(--ease),
     background-color 0.2s var(--ease),
@@ -1608,6 +1608,13 @@ html[data-theme="dark"] .theme-switch__thumb {
   line-height: 1.5;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.explore-card--mosque .explore-card__meta {
+  overflow: visible;
+  text-overflow: clip;
+  text-transform: none;
+  white-space: normal;
 }
 
 .explore-card__arrow {
