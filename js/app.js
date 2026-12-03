@@ -356,7 +356,7 @@
 
   function updateLocationLabels(settings) {
     $$("[data-location-label]").forEach(function (element) {
-      element.textContent = settings.city;
+      element.textContent = settings.city || formatCoordinates(settings.latitude, settings.longitude);
     });
 
     $$("[data-method-label]").forEach(function (element) {
@@ -604,7 +604,7 @@
     ];
     const direction = directions[Math.round(normalized / 45) % 8];
     const rounded = Math.round(normalized);
-    const location = settings.cityLabel || "Copenhagen, Denmark";
+    const location = settings.city || settings.cityLabel || "Copenhagen, Denmark";
 
     $$("[data-qibla]").forEach(function (element) {
       element.textContent = rounded + "° " + direction;
@@ -1171,6 +1171,52 @@
     setFormTimeFormat(form, settings.timeFormat);
   }
 
+  function formatCoordinates(latitude, longitude) {
+    const lat = Number(latitude);
+    const lng = Number(longitude);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+      return "Location unknown";
+    }
+
+    return "Lat: " + lat.toFixed(2) + ", Lon: " + lng.toFixed(2);
+  }
+
+  async function setReverseGeocodedLocation(form, latitude, longitude) {
+    const lat = Number(latitude);
+    const lng = Number(longitude);
+    let label = formatCoordinates(lat, lng);
+
+    if (window.RahmahAPI && window.RahmahAPI.reverseGeocode) {
+      try {
+        const place = await window.RahmahAPI.reverseGeocode(lat, lng);
+        if (place && place.label) {
+          label = place.label;
+        }
+      } catch (error) {}
+    }
+
+    form.elements.latitude.value = lat.toFixed(6);
+    form.elements.longitude.value = lng.toFixed(6);
+    form.elements.city.value = label;
+
+    const citySearch = form.querySelector("#city-search");
+    if (citySearch) {
+      citySearch.value = label;
+    }
+
+    closeCityDropdown(citySearch, form.querySelector("#city-dropdown"));
+
+    const current = getSettings();
+    saveSettings({
+      city: label,
+      latitude: lat,
+      longitude: lng,
+      method: current.method,
+      school: current.school,
+      timeFormat: current.timeFormat
+    });
+  }
+
   function formatCityLabel(suggestion) {
     return [suggestion.name, suggestion.admin1, suggestion.country]
       .filter(Boolean)
@@ -1351,16 +1397,19 @@
         showToast("Finding your location…");
 
         navigator.geolocation.getCurrentPosition(
-          function (position) {
-            form.elements.latitude.value = position.coords.latitude.toFixed(4);
-            form.elements.longitude.value = position.coords.longitude.toFixed(4);
-            form.elements.city.value = "Current location";
-            const citySearch = form.querySelector("#city-search");
-            if (citySearch) {
-              citySearch.value = "Current location";
+          async function (position) {
+            try {
+              await setReverseGeocodedLocation(
+                form,
+                position.coords.latitude,
+                position.coords.longitude
+              );
+              showToast("Location updated.");
+            } catch (error) {
+              showToast("Location updated, but saving failed.");
+            } finally {
+              geolocateButton.disabled = false;
             }
-            geolocateButton.disabled = false;
-            showToast("Coordinates filled in. Save changes to apply.");
           },
           function () {
             geolocateButton.disabled = false;

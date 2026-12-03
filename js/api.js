@@ -634,6 +634,44 @@ window.RahmahAPI = (function () {
     return chapters;
   }
 
+  /* ---------- Reverse geocoding ---------- */
+  async function reverseGeocode(latitude, longitude) {
+    const lat = Number(latitude);
+    const lon = Number(longitude);
+
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+      throw new Error("Valid coordinates are required.");
+    }
+
+    const params = new URLSearchParams({
+      latitude: String(lat),
+      longitude: String(lon),
+      localityLanguage: "en"
+    });
+    const data = await fetchJSON(
+      "https://api.bigdatacloud.net/data/reverse-geocode-client?" + params.toString(),
+      { label: "BigDataCloud" }
+    );
+
+    if (!data || typeof data !== "object") {
+      throw new Error("BigDataCloud returned an unexpected response.");
+    }
+
+    const city = String(
+      data.city || data.locality || data.principalSubdivision || ""
+    ).trim();
+    const country = String(
+      data.countryName || data.country || data.countryCode || ""
+    ).trim();
+    const label = [city, country].filter(Boolean).join(", ");
+
+    if (!label) {
+      throw new Error("BigDataCloud did not return a city or country.");
+    }
+
+    return { city: city || country, country: country, label: label };
+  }
+
   /* ---------- City geocoding ---------- */
   async function fetchCitySuggestions(query) {
     const trimmed = String(query || "").trim();
@@ -972,6 +1010,7 @@ window.RahmahAPI = (function () {
     getQuranAudio: getQuranAudio,
     fetchProductByBarcode: fetchProductByBarcode,
     fetchCitySuggestions: fetchCitySuggestions,
+    reverseGeocode: reverseGeocode,
     getQuranChapters: getQuranChapters,
     fetchAllSurahs: fetchAllSurahs,
     getHadithCollections: getHadithCollections,
