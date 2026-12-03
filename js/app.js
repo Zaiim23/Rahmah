@@ -195,7 +195,7 @@
             '<span class="theme-switch__label" data-theme-label>Light mode</span>' +
             '<span class="theme-switch__track" aria-hidden="true"><span class="theme-switch__thumb"></span></span>' +
           "</button>" +
-          '<p class="sidebar__signature">Phase 4 - PWA</p>' +
+          '<p class="sidebar__signature">Offline ready</p>' +
         "</div>";
     }
 

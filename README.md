@@ -68,7 +68,7 @@ Form:
 - Gold (grams)
 - Silver (grams)
 
-Phase 3 static values:
+Static values:
 
 - Nisab: `$5,000.00 USD`
 - Zakat rate: `2.5%`
@@ -79,7 +79,7 @@ Total = cash + investments + gold value + silver value. If total > Nisab, due = 
 
 ## Halal scanner
 
-Phase 3 simulation. Submitting a barcode shows a 1.5-second loading spinner, then a dummy `Product: Chocolate Bar`, `Status: Halal` result. No external ingredient database is wired.
+Simulated halal check. Submitting a barcode shows a 1.5-second loading spinner, then a dummy `Product: Chocolate Bar`, `Status: Halal` result. No external ingredient database is wired.
 
 ## Qibla
 
