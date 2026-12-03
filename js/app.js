@@ -1114,7 +1114,64 @@
     form.elements.longitude.value = settings.longitude;
     form.elements.method.value = String(settings.method);
     form.elements.school.value = String(settings.school);
+    const citySearch = form.querySelector("#city-search");
+    if (citySearch) {
+      citySearch.value = settings.city;
+    }
     setFormTimeFormat(form, settings.timeFormat);
+  }
+
+  function formatCityLabel(suggestion) {
+    return [suggestion.name, suggestion.admin1, suggestion.country]
+      .filter(Boolean)
+      .filter(function (value, index, array) { return array.indexOf(value) === index; })
+      .join(", ");
+  }
+
+  function renderCityDropdown(citySearch, dropdown, results, message) {
+    if (!dropdown) {
+      return;
+    }
+
+    if (message) {
+      dropdown.innerHTML = '<p class="city-dropdown__message">' + escapeHTML(message) + "</p>";
+      dropdown.hidden = false;
+      citySearch.setAttribute("aria-expanded", "true");
+      return;
+    }
+
+    if (!results.length) {
+      dropdown.innerHTML = '<p class="city-dropdown__message">No matching city</p>';
+      dropdown.hidden = false;
+      citySearch.setAttribute("aria-expanded", "true");
+      return;
+    }
+
+    dropdown.innerHTML = results.map(function (suggestion, index) {
+      const label = formatCityLabel(suggestion);
+      return (
+        '<button class="city-option" type="button" role="option" id="city-option-' + index + '"' +
+        ' data-city-suggestion data-lat="' + Number(suggestion.latitude).toFixed(6) + '"' +
+        ' data-lon="' + Number(suggestion.longitude).toFixed(6) + '"' +
+        ' data-label="' + escapeHTML(label) + '"' +
+        ' data-name="' + escapeHTML(suggestion.name || label) + '">' +
+        "<span class=\"city-option__name\">" + escapeHTML(suggestion.name || label) + "</span>" +
+        "<span class=\"city-option__meta\">" + escapeHTML([suggestion.admin1, suggestion.country].filter(Boolean).join(", ")) + "</span>" +
+        "</button>"
+      );
+    }).join("");
+    dropdown.hidden = false;
+    citySearch.setAttribute("aria-expanded", "true");
+  }
+
+  function closeCityDropdown(citySearch, dropdown) {
+    if (dropdown) {
+      dropdown.hidden = true;
+      dropdown.innerHTML = "";
+    }
+    if (citySearch) {
+      citySearch.setAttribute("aria-expanded", "false");
+    }
   }
 
   function initSettingsPage() {
@@ -1124,6 +1181,91 @@
     }
 
     const saveState = $("[data-save-state]");
+    const citySearch = form.querySelector("#city-search");
+    const cityDropdown = form.querySelector("#city-dropdown");
+    let citySearchTimer = 0;
+    let citySearchToken = 0;
+
+    function selectCity(suggestion) {
+      const label = suggestion.dataset.label || suggestion.dataset.name || suggestion.textContent.trim();
+      form.elements.city.value = label;
+      form.elements.latitude.value = suggestion.dataset.lat;
+      form.elements.longitude.value = suggestion.dataset.lon;
+      if (citySearch) {
+        citySearch.value = label;
+      }
+      closeCityDropdown(citySearch, cityDropdown);
+      form.dispatchEvent(new Event("change", { bubbles: true }));
+      if (window.Rahmah && window.Rahmah.updateSidebarLocation) {
+        window.Rahmah.updateSidebarLocation();
+      }
+    }
+
+    function scheduleCitySearch() {
+      if (!citySearch || !cityDropdown || !window.RahmahAPI || !window.RahmahAPI.fetchCitySuggestions) {
+        return;
+      }
+
+      window.clearTimeout(citySearchTimer);
+      const query = citySearch.value.trim();
+      const token = citySearchToken + 1;
+      citySearchToken = token;
+
+      if (query.length < 2) {
+        closeCityDropdown(citySearch, cityDropdown);
+        return;
+      }
+
+      renderCityDropdown(citySearch, cityDropdown, [], "Searching…");
+      citySearchTimer = window.setTimeout(async function () {
+        try {
+          const suggestions = await window.RahmahAPI.fetchCitySuggestions(query);
+          if (token !== citySearchToken) {
+            return;
+          }
+          renderCityDropdown(citySearch, cityDropdown, suggestions);
+        } catch (error) {
+          if (token === citySearchToken) {
+            renderCityDropdown(citySearch, cityDropdown, [], "City suggestions are unavailable");
+          }
+        }
+      }, 300);
+    }
+
+    if (citySearch && cityDropdown) {
+      citySearch.setAttribute("aria-expanded", "false");
+      citySearch.setAttribute("aria-controls", "city-dropdown");
+      citySearch.setAttribute("aria-autocomplete", "list");
+
+      citySearch.addEventListener("input", scheduleCitySearch);
+      citySearch.addEventListener("focus", scheduleCitySearch);
+      citySearch.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+          closeCityDropdown(citySearch, cityDropdown);
+        }
+        if (event.key === "ArrowDown") {
+          const first = cityDropdown.querySelector("[data-city-suggestion]");
+          if (first) {
+            event.preventDefault();
+            first.focus();
+          }
+        }
+      });
+
+      cityDropdown.addEventListener("click", function (event) {
+        const suggestion = event.target.closest("[data-city-suggestion]");
+        if (suggestion) {
+          selectCity(suggestion);
+        }
+      });
+
+      document.addEventListener("click", function (event) {
+        if (!cityDropdown.contains(event.target) && event.target !== citySearch) {
+          closeCityDropdown(citySearch, cityDropdown);
+        }
+      });
+    }
+
     fillSettingsForm(form, getSettings());
 
     $$("[data-time-format]", form).forEach(function (button) {
@@ -1134,9 +1276,15 @@
 
     $$("[data-preset-city]", form).forEach(function (button) {
       button.addEventListener("click", function () {
-        form.elements.city.value = button.dataset.presetCity;
+        const label = button.dataset.presetCity;
+        form.elements.city.value = label;
         form.elements.latitude.value = button.dataset.presetLat;
         form.elements.longitude.value = button.dataset.presetLon;
+        const citySearch = form.querySelector("#city-search");
+        if (citySearch) {
+          citySearch.value = label;
+        }
+        closeCityDropdown(citySearch, form.querySelector("#city-dropdown"));
         showToast(button.textContent.trim() + " selected. Save changes to apply.");
       });
     });
@@ -1157,12 +1305,16 @@
             form.elements.latitude.value = position.coords.latitude.toFixed(4);
             form.elements.longitude.value = position.coords.longitude.toFixed(4);
             form.elements.city.value = "Current location";
+            const citySearch = form.querySelector("#city-search");
+            if (citySearch) {
+              citySearch.value = "Current location";
+            }
             geolocateButton.disabled = false;
             showToast("Coordinates filled in. Save changes to apply.");
           },
           function () {
             geolocateButton.disabled = false;
-            showToast("Location access was not available. Enter coordinates manually.");
+            showToast("Location access was not available. Enter a city name.");
           },
           { enableHighAccuracy: true, timeout: 10000, maximumAge: 600000 }
         );
@@ -1193,20 +1345,23 @@
       const timeFormat = form.elements.timeFormat.value === "12" ? "12" : "24";
 
       if (!city) {
+        const citySearch = form.querySelector("#city-search");
         showToast("Add a city label before saving.");
-        form.elements.city.focus();
+        if (citySearch) {
+          citySearch.focus();
+        }
         return;
       }
 
       if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90) {
-        showToast("Latitude must be a number between −90 and 90.");
-        form.elements.latitude.focus();
+        showToast("Latitude must be a number between -90 and 90.");
+        form.querySelector("#city-search").focus();
         return;
       }
 
       if (!Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
-        showToast("Longitude must be a number between −180 and 180.");
-        form.elements.longitude.focus();
+        showToast("Longitude must be a number between -180 and 180.");
+        form.querySelector("#city-search").focus();
         return;
       }
 

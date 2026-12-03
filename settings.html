@@ -71,7 +71,7 @@
         </header>
 
         <div class="settings-layout">
-          <form class="settings-form" data-settings-form>
+          <form class="settings-form" data-settings-form novalidate>
             <section class="card settings-section reveal" style="--reveal-delay: 60ms">
               <div class="settings-section__head">
                 <span class="settings-section__index" aria-hidden="true">01</span>
@@ -83,17 +83,15 @@
 
               <div class="field-grid">
                 <div class="field field--full">
-                  <label for="city">City label</label>
-                  <input class="input" id="city" name="city" type="text" value="Copenhagen, Denmark" autocomplete="off" required>
-                  <p class="field-hint">A name for your own reference. It does not affect calculations.</p>
-                </div>
-                <div class="field">
-                  <label for="latitude">Latitude</label>
-                  <input class="input input--mono" id="latitude" name="latitude" type="number" step="any" min="-90" max="90" value="55.6761" inputmode="decimal" required>
-                </div>
-                <div class="field">
-                  <label for="longitude">Longitude</label>
-                  <input class="input input--mono" id="longitude" name="longitude" type="number" step="any" min="-180" max="180" value="12.5683" inputmode="decimal" required>
+                  <label for="city-search">City</label>
+                  <div class="city-search-wrap">
+                    <input class="input" id="city-search" name="city-search" type="text" placeholder="Search city..." autocomplete="off" required data-city-search>
+                    <div class="city-dropdown" id="city-dropdown" role="listbox" aria-label="City suggestions" hidden data-city-dropdown></div>
+                  </div>
+                  <input type="hidden" name="city" required data-city>
+                  <input type="hidden" name="latitude" required data-latitude>
+                  <input type="hidden" name="longitude" required data-longitude>
+                  <p class="field-hint">Select a suggestion to set city label and coordinates.</p>
                 </div>
               </div>
 

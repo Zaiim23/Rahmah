@@ -634,6 +634,27 @@ window.RahmahAPI = (function () {
     return chapters;
   }
 
+  /* ---------- City geocoding ---------- */
+  async function fetchCitySuggestions(query) {
+    const trimmed = String(query || "").trim();
+    if (trimmed.length < 2) {
+      return [];
+    }
+
+    const params = new URLSearchParams({
+      name: trimmed,
+      count: "5",
+      language: "en",
+      format: "json"
+    });
+    const payload = await fetchJSON(
+      "https://geocoding-api.open-meteo.com/v1/search?" + params.toString(),
+      { label: "Open-Meteo geocoding" }
+    );
+
+    return Array.isArray(payload.results) ? payload.results : [];
+  }
+
   /* ---------- Product lookup ---------- */
   /**
    * Fetch a product from Open Food Facts. Browsers may suppress User-Agent on
@@ -950,6 +971,7 @@ window.RahmahAPI = (function () {
     getRandomAyah: getRandomAyah,
     getQuranAudio: getQuranAudio,
     fetchProductByBarcode: fetchProductByBarcode,
+    fetchCitySuggestions: fetchCitySuggestions,
     getQuranChapters: getQuranChapters,
     fetchAllSurahs: fetchAllSurahs,
     getHadithCollections: getHadithCollections,
