@@ -618,6 +618,7 @@
       const bearingElement = root.querySelector("[data-qibla-bearing]");
       const directionElement = root.querySelector("[data-qibla-direction]");
       const locationElement = root.querySelector("[data-qibla-location]");
+      const qiblaElement = root.querySelector("[data-qibla-qibla]");
       if (bearingElement) {
         bearingElement.textContent = rounded + "°";
       }
@@ -626,6 +627,9 @@
       }
       if (locationElement) {
         locationElement.textContent = location;
+      }
+      if (qiblaElement) {
+        qiblaElement.textContent = "Qibla: " + rounded + "°";
       }
       compass.setAttribute(
         "aria-label",
@@ -639,9 +643,20 @@
   let qiblaBearingValue = 0;
   let deviceHeadingValue = 0;
   let hasOrientation = false;
+  let qiblaAligned = false;
 
   function applyQiblaCompass() {
     $$("[data-qibla-compass]").forEach(function (compass) {
+      const root = compass.parentElement || compass;
+      const live = root.querySelector("[data-qibla-live]");
+      const heading = root.querySelector("[data-qibla-heading]");
+      const qibla = root.querySelector("[data-qibla-qibla]");
+      const needle = compass.querySelector("[data-qibla-needle]");
+      const roundedBearing = Math.round(qiblaBearingValue);
+      const roundedHeading = Math.round(deviceHeadingValue);
+      const difference = Math.abs(((qiblaBearingValue - deviceHeadingValue + 180) % 360 + 360) % 360 - 180);
+      const aligned = hasOrientation && difference <= 5;
+
       compass.style.setProperty("--qibla-bearing", qiblaBearingValue + "deg");
       compass.style.setProperty(
         "--device-heading",
@@ -651,6 +666,25 @@
         "data-has-orientation",
         hasOrientation ? "true" : "false"
       );
+      compass.classList.toggle("is-aligned", aligned);
+
+      if (live) {
+        live.hidden = !hasOrientation;
+      }
+      if (heading) {
+        heading.textContent = hasOrientation ? "Heading: " + roundedHeading + "°" : "Heading: -";
+      }
+      if (qibla) {
+        qibla.textContent = "Qibla: " + roundedBearing + "°";
+      }
+      if (needle) {
+        needle.classList.toggle("is-aligned", aligned);
+      }
+
+      if (aligned && !qiblaAligned && navigator.vibrate) {
+        navigator.vibrate(100);
+      }
+      qiblaAligned = aligned;
     });
   }
 
@@ -665,9 +699,9 @@
     const message = root.querySelector("[data-qibla-message]");
     const enableButton = root.querySelector("[data-qibla-enable-orientation]");
     const supported =
-      Boolean(window.DeviceOrientationEvent) || "ondeviceorientation" in window;
-    const orientationFallback =
-      "Device orientation isn’t available. The needle still shows the calculated Qibla bearing from north.";
+      (Boolean(window.DeviceOrientationEvent) || "ondeviceorientation" in window) &&
+      (("ontouchstart" in window) || navigator.maxTouchPoints > 0);
+    const orientationFallback = "Live compass requires a mobile device.";
     let orientationListenerAdded = false;
 
     function onOrientation(event) {
