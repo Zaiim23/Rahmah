@@ -1240,7 +1240,7 @@
     return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
   }
 
-  function initQuranLibrary() {
+  async function initQuranLibrary() {
     const grid = $("[data-surah-grid]");
     if (!grid) {
       return;
@@ -1250,7 +1250,7 @@
     const clearButton = $("[data-search-clear]");
     const resultCount = $("[data-surah-count]");
     const emptyState = $("[data-surah-empty]");
-    const cards = $$("[data-surah]", grid);
+    let cards = [];
     const filters = $$("[data-surah-filter]");
     let activeFilter = "all";
     let query = "";
@@ -1263,9 +1263,122 @@
         .trim();
     }
 
+    function getRevelationLabel(place) {
+      return place === "madinah" ? "Medinan" : "Meccan";
+    }
+
+    function renderSurahCard(surah) {
+      const number = Number(surah.id);
+      const name = surah.name_simple || "Surah " + number;
+      const arabic = surah.name_arabic || "";
+      const meaning = surahMeaning(surah);
+      const revelation = getRevelationLabel(surah.revelation_place);
+      const verses = Number(surah.verses_count) || 0;
+      const pages = Array.isArray(surah.pages) ? surahPages(surah.pages) : "";
+      const safeNumber = Number.isFinite(number) ? number : 0;
+
+      return (
+        '<a class="surah-card" data-surah data-number="' + safeNumber + '" href="surah.html?surah=' + safeNumber + '"' +
+        ' data-name="' + escapeHTML(name) + '" data-arabic="' + escapeHTML(arabic) + '"' +
+        ' data-meaning="' + escapeHTML(meaning) + '" data-revelation="' + escapeHTML(revelation) + '">' +
+        '<div class="surah-card__top"><span class="surah-card__number">' + escapeHTML(String(safeNumber).padStart(2, "0")) + "</span>" +
+        '<span class="tag tag--quiet">' + revelation + "</span></div>" +
+        '<div class="surah-card__title"><h3>' + escapeHTML(name) + '</h3><p class="surah-card__arabic" lang="ar" dir="rtl">' + escapeHTML(arabic) + "</p></div>" +
+        '<p class="surah-card__meaning">' + escapeHTML(meaning) + "</p>" +
+        '<div class="surah-card__meta"><span>' + verses + " ayat</span>" +
+        (pages ? "<span>" + escapeHTML(pages) + "</span>" : "") +
+        '<span class="surah-card__go" aria-hidden="true">Read<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>' +
+        "</a>"
+      );
+    }
+
+    function surahMeaning(surah) {
+      return (surahTranslatedName(surah) || "Surah " + surahNumber(surah)).trim();
+    }
+
+    function surahTranslatedName(surah) {
+      return String((surahTranslated(surah) && surahTranslated(surah).name) || "");
+    }
+
+    function surahTranslated(surah) {
+      return surah.translated_name || {};
+    }
+
+    function surahNumber(surah) {
+      return Number(surah.id) || 0;
+    }
+
+    function surahPages(pages) {
+      const numbers = pages.filter(function (page) { return Number.isFinite(Number(page)); }).map(Number);
+      if (!numbers.length) {
+        return "";
+      }
+
+      const first = numbers[0];
+      const last = numbers[numbers.length - 1];
+      return first === last ? "Page " + first : "Pages " + first + "-" + last;
+    }
+
+    function setSurahLoading() {
+      grid.setAttribute("aria-busy", "true");
+      grid.hidden = false;
+      grid.innerHTML = '<p class="surah-loading"><span class="spinner" aria-hidden="true"></span>Loading all 114 surahs…</p>';
+      if (resultCount) {
+        resultCount.textContent = "Loading all 114 surahs…";
+      }
+      if (emptyState) {
+        emptyState.hidden = true;
+      }
+    }
+
+    function setSurahError(message) {
+      grid.removeAttribute("aria-busy");
+      grid.hidden = false;
+      grid.innerHTML =
+        '<p class="surah-loading surah-loading--error" role="alert">' + escapeHTML(message) + "</p>";
+      if (resultCount) {
+        resultCount.textContent = "Could not load surahs";
+      }
+      if (emptyState) {
+        emptyState.hidden = true;
+      }
+    }
+
+    async function renderSurahs() {
+      setSurahLoading();
+
+      if (!window.RahmahAPI || !window.RahmahAPI.fetchAllSurahs) {
+        setSurahError("The Qur’an service did not load. Refresh and try again.");
+        return;
+      }
+
+      try {
+        const surahs = await window.RahmahAPI.fetchAllSurahs();
+        const ordered = surahs.slice().sort(function (a, b) { return Number(a.id) - Number(b.id); });
+        grid.innerHTML = ordered.map(renderSurahCard).join("");
+        grid.removeAttribute("aria-busy");
+      } catch (error) {
+        setSurahError("The surah list could not be loaded. Check your connection and try again.");
+      }
+    }
+
     function applyFilters() {
       const needle = normalize(query);
       let visible = 0;
+
+      if (grid.querySelector(".surah-loading--error")) {
+        if (resultCount) {
+          resultCount.textContent = "Could not load surahs";
+        }
+        if (emptyState) {
+          emptyState.hidden = true;
+        }
+        if (clearButton) {
+          clearButton.hidden = query.length === 0;
+        }
+        grid.hidden = false;
+        return;
+      }
 
       cards.forEach(function (card) {
         const haystack = normalize(
@@ -1372,6 +1485,8 @@
       }
     });
 
+    await renderSurahs();
+    cards = $$("[data-surah]", grid);
     applyFilters();
   }
 

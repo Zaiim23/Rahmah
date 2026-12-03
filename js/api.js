@@ -611,11 +611,7 @@ window.RahmahAPI = (function () {
    *
    * @returns {Promise<Array>}
    */
-  async function getQuranChapters() {
-    if (quranChaptersCache) {
-      return quranChaptersCache;
-    }
-
+  async function fetchAllSurahs() {
     const payload = await fetchJSON(QURAN_BASE_URL + "/chapters?language=en", {
       label: "The Qur’an service"
     });
@@ -625,6 +621,15 @@ window.RahmahAPI = (function () {
       throw new Error("The Qur’an service returned an unexpected response.");
     }
 
+    return chapters;
+  }
+
+  async function getQuranChapters() {
+    if (quranChaptersCache) {
+      return quranChaptersCache;
+    }
+
+    const chapters = await fetchAllSurahs();
     quranChaptersCache = chapters;
     return chapters;
   }
@@ -946,6 +951,7 @@ window.RahmahAPI = (function () {
     getQuranAudio: getQuranAudio,
     fetchProductByBarcode: fetchProductByBarcode,
     getQuranChapters: getQuranChapters,
+    fetchAllSurahs: fetchAllSurahs,
     getHadithCollections: getHadithCollections,
     getRandomHadith: getRandomHadith,
     hadithCollections: HADITH_COLLECTIONS
