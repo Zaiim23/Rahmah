@@ -662,6 +662,7 @@
       const heading = root.querySelector("[data-qibla-heading]");
       const qibla = root.querySelector("[data-qibla-qibla]");
       const needle = compass.querySelector("[data-qibla-needle]");
+      const kaaba = compass.querySelector("[data-qibla-kaaba]");
       const roundedBearing = Math.round(qiblaBearingValue);
       const roundedHeading = Math.round(deviceHeadingValue);
       const difference = Math.abs(((qiblaBearingValue - deviceHeadingValue + 180) % 360 + 360) % 360 - 180);
@@ -671,6 +672,10 @@
       compass.style.setProperty(
         "--device-heading",
         hasOrientation ? deviceHeadingValue + "deg" : "0deg"
+      );
+      compass.style.setProperty(
+        "--qibla-target-rotation",
+        ((qiblaBearingValue - (hasOrientation ? deviceHeadingValue : 0) + 360) % 360) + "deg"
       );
       compass.setAttribute(
         "data-has-orientation",
@@ -689,6 +694,9 @@
       }
       if (needle) {
         needle.classList.toggle("is-aligned", aligned);
+      }
+      if (kaaba) {
+        kaaba.classList.toggle("is-aligned", aligned);
       }
 
       if (aligned && !qiblaAligned && navigator.vibrate) {
