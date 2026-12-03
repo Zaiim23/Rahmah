@@ -100,7 +100,7 @@ Optional `window.addEventListener("deviceorientation", ...)`. `webkitCompassHead
 - `manifest.json`: `name` `Rahmah`, `short_name` `Rahmah`, `theme_color` `#0B1315`, `background_color` `#0B1315`, `display` `standalone`, `start_url` `./index.html`, `scope` `./`, SVG icons, shortcuts.
 - `<link rel="manifest" href="manifest.json">` on every page.
 - `service-worker.js` registered by `js/app.js`.
-- Cache name: `rahmah-pwa-v18`.
+- Cache name: `rahmah-pwa-v19`.
 - Cached: app shell, HTML, CSS, JS, `data/duas.json`, `data/e-numbers.json`, icons, Google Fonts.
 - Not cached: prayer, Qur'an, hadith, audio, external API responses.
 - Navigation: network-first, offline cache fallback.

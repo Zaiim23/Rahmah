@@ -2371,6 +2371,7 @@ html[data-theme="dark"] .theme-switch__thumb {
 
 .dua-tabs {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 18px;
@@ -2414,14 +2415,10 @@ html[data-theme="dark"] .theme-switch__thumb {
   font-size: 8.5px;
 }
 
-.dua-category {
+.dua-category-tabs {
   display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.dua-tablist {
-  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .dua-reset {

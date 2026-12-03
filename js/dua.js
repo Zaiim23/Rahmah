@@ -84,7 +84,13 @@
       return;
     }
 
-    refs.tabs.innerHTML = state.categories
+    const activeCategory = state.categories.find(function (category) {
+      return category.id === state.activeCategory;
+    }) || state.categories[0] || { id: "morning", label: "Morning" };
+    const activeLabel =
+      activeCategory.label || CATEGORY_LABELS[activeCategory.id] || activeCategory.id;
+
+    const tabs = state.categories
       .map(function (category) {
         const selected = category.id === state.activeCategory;
         const label = category.label || CATEGORY_LABELS[category.id] || category.id;
@@ -93,8 +99,6 @@
         }).length;
 
         return (
-          '<div class="dua-category" role="presentation">' +
-          '<span class="dua-tablist">' +
           '<button class="dua-tab" type="button" id="dua-tab-' +
           escapeHTML(category.id) +
           '" aria-pressed="' +
@@ -106,15 +110,15 @@
           '<span class="dua-tab__count" aria-hidden="true">' +
           count +
           "</span>" +
-          "</button>" +
-          "</span>" +
-          '<button class="dua-reset" type="button" data-reset-category="' +
-          escapeHTML(category.id) +
-          '" aria-label="Reset counts for ' + escapeHTML(label) + '">Reset</button>' +
-          "</div>"
+          "</button>"
         );
       })
       .join("");
+
+    refs.tabs.innerHTML =
+      '<div class="dua-category-tabs" role="group" aria-label="Dua categories">' + tabs + "</div>" +
+      '<button class="dua-reset" type="button" data-reset-active aria-label="Reset ' +
+      escapeHTML(activeLabel) + ' Dhikr Count">Reset ' + escapeHTML(activeLabel) + " Dhikr Count</button>";
   }
 
   function isInCategory(dua, category) {
@@ -389,9 +393,9 @@
     loadCounts();
 
     refs.tabs && refs.tabs.addEventListener("click", function (event) {
-      const resetButton = event.target.closest("[data-reset-category]");
+      const resetButton = event.target.closest("[data-reset-active]");
       if (resetButton) {
-        resetCategory(resetButton.dataset.resetCategory);
+        resetCategory(state.activeCategory);
         return;
       }
 
