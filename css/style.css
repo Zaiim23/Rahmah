@@ -16,6 +16,7 @@
   --radius-sm: 4px;
   --ease: cubic-bezier(0.22, 0.7, 0.3, 1);
   --copper: #c08b5c;
+  --neon-green: #39ff14;
 }
 
 html[data-theme="dark"] {
@@ -3043,10 +3044,34 @@ html[data-theme="dark"] .theme-switch__thumb {
   background: repeating-conic-gradient(
     from 0deg,
     var(--border) 0 1deg,
-    transparent 1deg 10deg
+    transparent 1deg 30deg
   );
   mask-image: radial-gradient(circle, transparent calc(100% - 12px), #000 calc(100% - 12px));
   -webkit-mask-image: radial-gradient(circle, transparent calc(100% - 12px), #000 calc(100% - 12px));
+}
+
+.qibla-compass__marks {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.qibla-compass__number {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24px;
+  height: 14px;
+  margin-left: -12px;
+  margin-top: -7px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 500;
+  line-height: 14px;
+  text-align: center;
+  pointer-events: none;
 }
 
 .qibla-compass__direction {
@@ -3080,8 +3105,22 @@ html[data-theme="dark"] .theme-switch__thumb {
 }
 
 .qibla-compass__needle.is-aligned {
-  color: var(--accent-strong);
-  filter: drop-shadow(0 0 8px var(--accent-strong));
+  color: var(--neon-green);
+  filter: drop-shadow(0 0 10px var(--neon-green)) drop-shadow(0 0 18px var(--neon-green));
+}
+
+.qibla-compass.is-aligned .qibla-compass__readout {
+  padding: 8px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--neon-green) 8%, transparent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--neon-green) 45%, transparent);
+}
+
+.qibla-compass.is-aligned .qibla-compass__bearing,
+.qibla-compass.is-aligned .qibla-compass__direction-label,
+.qibla-compass.is-aligned .qibla-compass__live {
+  color: var(--neon-green);
+  text-shadow: 0 0 10px var(--neon-green), 0 0 18px color-mix(in srgb, var(--neon-green) 60%, transparent);
 }
 
 .qibla-compass__live {
