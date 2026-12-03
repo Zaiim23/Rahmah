@@ -743,7 +743,7 @@
   /* ---------- Qibla compass ---------- */
   function renderQiblaTicks() {
     const marks = [];
-    for (let degree = 0; degree < 360; degree += 30) {
+    for (let degree = 0; degree <= 360; degree += 30) {
       marks.push(
         '<span class="qibla-compass__number" style="transform: rotate(' + degree + 'deg) translateY(-84px) rotate(-' + degree + 'deg);">' +
         degree + "</span>"
