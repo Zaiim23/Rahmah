@@ -2846,6 +2846,7 @@ html[data-theme="dark"] .theme-switch__thumb {
 
 .qibla-compass__direction {
   position: absolute;
+  z-index: 1;
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: 9px;
@@ -2873,21 +2874,39 @@ html[data-theme="dark"] .theme-switch__thumb {
   height: 100%;
 }
 
-.qibla-compass__center {
+.qibla-compass__readout {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  z-index: 3;
-  width: 8px;
-  height: 8px;
-  margin: -4px 0 0 -4px;
-  border-radius: 50%;
-  background: var(--text);
+  inset: 26px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  pointer-events: none;
+}
+
+.qibla-compass__bearing {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: clamp(1.55rem, 4vw, 2.1rem);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.qibla-compass__direction-label {
+  color: var(--accent-strong);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  line-height: 1.4;
+  text-transform: uppercase;
 }
 
 .qibla-compass__info {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   margin-bottom: 12px;
 }

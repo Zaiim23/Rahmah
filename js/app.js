@@ -592,7 +592,16 @@
     }
 
     const normalized = (bearing + 360) % 360;
-    const directions = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+    const directions = [
+      "North",
+      "Northeast",
+      "East",
+      "Southeast",
+      "South",
+      "Southwest",
+      "West",
+      "Northwest"
+    ];
     const direction = directions[Math.round(normalized / 45) % 8];
     const rounded = Math.round(normalized);
     const location = settings.cityLabel || "Copenhagen, Denmark";

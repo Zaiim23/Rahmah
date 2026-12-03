@@ -193,13 +193,15 @@
                   <path d="M50 50v38" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
                 </svg>
               </span>
-              <span class="qibla-compass__center" aria-hidden="true"></span>
+              <span class="qibla-compass__readout">
+                <strong class="qibla-compass__bearing" data-qibla-bearing>-</strong>
+                <span class="qibla-compass__direction-label" data-qibla-direction>-</span>
+              </span>
             </div>
 
             <div class="qibla-compass__info">
-              <div><span>Qibla</span><strong data-qibla-bearing>-</strong></div>
-              <div><span>Direction</span><strong data-qibla-direction>-</strong></div>
-              <div><span>From</span><strong data-qibla-location>Copenhagen, Denmark</strong></div>
+              <span>From</span>
+              <strong data-qibla-location>Copenhagen, Denmark</strong>
             </div>
 
             <p class="qibla-compass__message" data-qibla-message>Calculating Qibla from your saved location…</p>
