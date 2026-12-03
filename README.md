@@ -79,7 +79,15 @@ Total = cash + investments + gold value + silver value. If total > Nisab, due = 
 
 ## Halal scanner
 
-Simulated halal check. Submitting a barcode shows a 1.5-second loading spinner, then a dummy `Product: Chocolate Bar`, `Status: Halal` result. No external ingredient database is wired.
+- Barcode lookup uses Open Food Facts `GET https://world.openfoodfacts.org/api/v3/product/{barcode}.json`.
+- `js/api.js` `fetchProductByBarcode(barcode)`; fields `product_name,ingredients_text,additives_tags,ingredients_analysis_tags,labels`.
+- Sends `User-Agent: RahmahApp/1.0 (contact@example.com)`. Browsers may suppress forbidden `User-Agent` on cross-origin requests; Open Food Facts supports CORS. Request timeout and network errors are handled.
+- Product name, full `ingredients_text`, `additives_tags`, `labels`, barcode, source shown.
+- Verdict uses `ingredients_analysis_tags`: `en:non-halal` => `Haram`; `en:maybe-halal` => `Mushbooh (Doubtful)`; `en:halal` => `Halal`; no reliable tag => `Mushbooh (Doubtful)`.
+- `en:non-halal` takes precedence over `en:maybe-halal`; `en:halal` requires no `en:non-halal` or `en:maybe-halal`.
+- Product not found / HTTP error / empty response shows retry.
+- General guide, not certification. Verify ingredients and sourcing with manufacturer.
+- Local E-number lookup uses `data/e-numbers.json`; general guide.
 
 ## Qibla
 

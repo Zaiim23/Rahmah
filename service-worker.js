@@ -4,8 +4,8 @@
    Live prayer/Qur’an/Hadith API responses are deliberately NOT cached.
    ========================================================================== */
 
-const CACHE_NAME = "rahmah-pwa-v8";
-const CACHE_VERSION = "8";
+const CACHE_NAME = "rahmah-pwa-v10";
+const CACHE_VERSION = "10";
 
 const FONT_STYLESHEET_URL =
   "https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap";
@@ -39,7 +39,15 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(CACHE_NAME);
-      await cache.addAll(CORE_ASSETS);
+      await Promise.all(
+        CORE_ASSETS.map(async (url) => {
+          const response = await fetch(url, { cache: "reload" });
+          if (!response.ok) {
+            throw new Error("Failed to cache " + url);
+          }
+          await cache.put(url, response.clone());
+        })
+      );
 
       await Promise.allSettled(
         REMOTE_FONT_ASSETS.map(async (url) => {

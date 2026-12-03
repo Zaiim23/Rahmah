@@ -14,6 +14,8 @@ window.RahmahAPI = (function () {
   const QURAN_AUDIO_BASE = "https://verses.quran.com/";
   const HADITH_BASE_URL =
     "https://raw.githubusercontent.com/BilalMohammedDev/islamic-content-api/json-islamic/api/";
+  const OFF_BASE_URL = "https://world.openfoodfacts.org";
+  const OFF_USER_AGENT = "RahmahApp/1.0 (contact@example.com)";
 
   const CACHE_PREFIX = "rahmah:prayer-cache:";
   const REQUEST_TIMEOUT = 15000;
@@ -627,6 +629,31 @@ window.RahmahAPI = (function () {
     return chapters;
   }
 
+  /* ---------- Product lookup ---------- */
+  /**
+   * Fetch a product from Open Food Facts. Browsers may suppress User-Agent on
+   * cross-origin requests, but we still set it for environments that allow it.
+   */
+  async function fetchProductByBarcode(barcode) {
+    const cleanBarcode = String(barcode || "").trim();
+    if (!cleanBarcode) {
+      throw new Error("A barcode is required.");
+    }
+
+    const fields = "product_name,ingredients_text,additives_tags,ingredients_analysis_tags,labels";
+    const url =
+      OFF_BASE_URL +
+      "/api/v3/product/" +
+      encodeURIComponent(cleanBarcode) +
+      ".json?fields=" +
+      fields;
+
+    return fetchJSON(url, {
+      label: "Open Food Facts",
+      headers: { "User-Agent": OFF_USER_AGENT }
+    });
+  }
+
   /* ---------- Hadith ---------- */
   function htmlToParagraphs(html) {
     const source = String(html || "");
@@ -917,6 +944,7 @@ window.RahmahAPI = (function () {
     getQuranChapter: getQuranChapter,
     getRandomAyah: getRandomAyah,
     getQuranAudio: getQuranAudio,
+    fetchProductByBarcode: fetchProductByBarcode,
     getQuranChapters: getQuranChapters,
     getHadithCollections: getHadithCollections,
     getRandomHadith: getRandomHadith,

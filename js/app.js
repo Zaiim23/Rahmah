@@ -757,9 +757,145 @@
   }
 
   /* ---------- Halal scanner ---------- */
-  let halalTimer = 0;
+  let halalRequestToken = 0;
 
-  function scanHalal(form) {
+  function normalizeTag(value) {
+    return String(value || "")
+      .trim()
+      .toLowerCase()
+      .replace(/^[a-z]{2}:/, "");
+  }
+
+  function formatTag(value) {
+    const tag = normalizeTag(value);
+    if (!tag) {
+      return "";
+    }
+
+    return /^e\d+/i.test(tag) ? tag.toUpperCase() : tag.replace(/-/g, " ");
+  }
+
+  function formatList(values, separator) {
+    if (Array.isArray(values)) {
+      return values.map(formatTag).filter(Boolean).join(separator || ", ");
+    }
+
+    if (typeof values === "string" && values.trim()) {
+      return formatTag(values);
+    }
+
+    return "";
+  }
+
+  function halalStatus(tags) {
+    const normalized = Array.isArray(tags) ? tags.map(normalizeTag) : [];
+
+    if (normalized.includes("non-halal")) {
+      return {
+        key: "Haram",
+        label: "Haram",
+        className: "tag--danger",
+        message: "Open Food Facts tags indicate `en:non-halal`."
+      };
+    }
+
+    if (normalized.includes("maybe-halal")) {
+      return {
+        key: "Mushbooh",
+        label: "Mushbooh (Doubtful)",
+        className: "tag--quiet",
+        message: "Open Food Facts tags indicate `en:maybe-halal`. Verify ingredients and sourcing."
+      };
+    }
+
+    if (normalized.includes("halal")) {
+      return {
+        key: "Halal",
+        label: "Halal",
+        className: "tag--accent",
+        message: "Open Food Facts tags indicate `en:halal`, with no `en:non-halal` or `en:maybe-halal`."
+      };
+    }
+
+    return {
+      key: "Mushbooh",
+      label: "Mushbooh (Doubtful)",
+      className: "tag--quiet",
+      message: "No reliable halal tag was returned. Review ingredients and verify with the manufacturer."
+    };
+  }
+
+  function renderHalalProduct(form, payload, barcode) {
+    const product = payload.product || {};
+    const result = $("[data-halal-result]", form);
+    if (!result) {
+      return;
+    }
+
+    const status = halalStatus(product.ingredients_analysis_tags);
+    const ingredients = String(product.ingredients_text || "").trim();
+    const additives = Array.isArray(product.additives_tags)
+      ? product.additives_tags.map(formatTag).filter(Boolean)
+      : [];
+    const labels = formatList(product.labels);
+
+    result.querySelector("[data-halal-product]").textContent =
+      product.product_name || product.product_name_en || "Unknown product";
+    result.querySelector("[data-halal-status]").textContent = status.label;
+    result.querySelector("[data-halal-status]").className =
+      "tag " + status.className;
+    result.querySelector("[data-halal-status-text]").textContent = status.label;
+    result.querySelector("[data-halal-barcode]").textContent = barcode || "-";
+    result.querySelector("[data-halal-labels]").textContent = labels || "-";
+
+    const ingredientsWrap = result.querySelector("[data-halal-ingredients-wrap]");
+    const ingredientsElement = result.querySelector("[data-halal-ingredients]");
+    if (ingredientsWrap && ingredientsElement) {
+      ingredientsElement.textContent = ingredients;
+      ingredientsWrap.hidden = !ingredients;
+    }
+
+    const additivesWrap = result.querySelector("[data-halal-additives-wrap]");
+    const additivesElement = result.querySelector("[data-halal-additives]");
+    if (additivesWrap && additivesElement) {
+      additivesElement.innerHTML = additives
+        .map(function (additive) {
+          return "<li>" + escapeHTML(additive) + "</li>";
+        })
+        .join("");
+      additivesWrap.hidden = !additives.length;
+    }
+
+    result.querySelector("[data-halal-note]").textContent =
+      status.message +
+      " This is a general guide, not a certification. Always verify ingredients and sourcing with the manufacturer.";
+
+    result.classList.toggle("halal-result--haram", status.key === "Haram");
+    result.classList.toggle("halal-result--mushbooh", status.key === "Mushbooh");
+    result.classList.toggle("halal-result--halal", status.key === "Halal");
+    result.hidden = false;
+  }
+
+  function renderHalalError(form, message) {
+    const error = $("[data-halal-error]", form);
+    const loading = $("[data-halal-loading]", form);
+    const result = $("[data-halal-result]", form);
+    if (loading) {
+      loading.hidden = true;
+    }
+    if (result) {
+      result.hidden = true;
+    }
+    if (error) {
+      error.hidden = false;
+      const copy = error.querySelector("[data-halal-error-message]");
+      if (copy) {
+        copy.textContent = message;
+      }
+    }
+  }
+
+  async function scanHalal(form) {
     if (!form.reportValidity()) {
       return;
     }
@@ -769,48 +905,59 @@
     const button = $("[data-halal-check]", form);
     const loading = $("[data-halal-loading]", form);
     const result = $("[data-halal-result]", form);
+    const error = $("[data-halal-error]", form);
+    const token = halalRequestToken + 1;
+    halalRequestToken = token;
 
-    if (!loading || !result) {
+    if (!window.RahmahAPI || !window.RahmahAPI.fetchProductByBarcode) {
+      renderHalalError(form, "The product service did not load. Refresh and try again.");
       return;
     }
 
-    if (halalTimer) {
-      window.clearTimeout(halalTimer);
+    if (loading) {
+      loading.hidden = false;
     }
-
-    result.hidden = true;
-    loading.hidden = false;
+    if (result) {
+      result.hidden = true;
+    }
+    if (error) {
+      error.hidden = true;
+    }
     if (button) {
       button.disabled = true;
     }
 
-    halalTimer = window.setTimeout(function () {
-      loading.hidden = true;
-      result.hidden = false;
-      if (button) {
-        button.disabled = false;
+    try {
+      const payload = await window.RahmahAPI.fetchProductByBarcode(barcode);
+      if (token !== halalRequestToken) {
+        return;
       }
 
-      const product = result.querySelector("[data-halal-product]");
-      const statusTag = result.querySelector("[data-halal-status]");
-      const statusText = result.querySelector("[data-halal-status-text]");
-      const barcodeElement = result.querySelector("[data-halal-barcode]");
-
-      if (product) {
-        product.textContent = "Product: Chocolate Bar";
-      }
-      if (statusTag) {
-        statusTag.textContent = "Halal";
-      }
-      if (statusText) {
-        statusText.textContent = "Halal";
-      }
-      if (barcodeElement) {
-        barcodeElement.textContent = barcode || "-";
+      if (!payload || !payload.product) {
+        throw new Error("Product not found. Check the barcode and try again.");
       }
 
-      halalTimer = 0;
-    }, 1500);
+      renderHalalProduct(form, payload, barcode);
+    } catch (scanError) {
+      if (token !== halalRequestToken) {
+        return;
+      }
+      renderHalalError(
+        form,
+        scanError && scanError.message
+          ? scanError.message + " The product may not be in Open Food Facts."
+          : "The product could not be checked. Try again or review ingredients manually."
+      );
+    } finally {
+      if (token === halalRequestToken) {
+        if (loading) {
+          loading.hidden = true;
+        }
+        if (button) {
+          button.disabled = false;
+        }
+      }
+    }
   }
 
   function initHalalScanner() {

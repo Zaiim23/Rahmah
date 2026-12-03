@@ -129,7 +129,7 @@
               <span class="tag tag--accent">Ready</span>
             </div>
             <h2 class="tool-card__title">Halal Scanner</h2>
-            <p class="tool-card__copy">Enter a barcode and check it against your product references. This  interface uses a simulated result while the trusted barcode database is connected separately.</p>
+            <p class="tool-card__copy">Enter a barcode and check Open Food Facts for product name, ingredients, additives, labels, and halal tags.</p>
 
             <form class="tool-form" data-halal-form novalidate>
               <div class="field-grid field-grid--single">
@@ -147,23 +147,41 @@
                 <p>Checking barcode…</p>
               </div>
 
+              <div class="halal-error" data-halal-error role="alert" hidden>
+                <p class="halal-error__title">The product could not be checked.</p>
+                <p data-halal-error-message>Check your connection or barcode and try again.</p>
+                <button class="btn btn--ghost" type="submit" data-halal-retry>Try again</button>
+              </div>
+
               <article class="halal-result" data-halal-result hidden aria-live="polite">
                 <div class="halal-result__top">
-                  <span class="tool-card__index">Result</span>
+                  <span class="tool-card__index">Product</span>
                   <span class="tag tag--accent" data-halal-status>Halal</span>
                 </div>
-                <h3 data-halal-product>Product: Chocolate Bar</h3>
+                <h3 data-halal-product>Unknown product</h3>
                 <p class="halal-result__copy">Status: <strong data-halal-status-text>Halal</strong></p>
+
+                <section class="halal-ingredients" data-halal-ingredients-wrap hidden>
+                  <h4>Ingredients</h4>
+                  <p class="halal-ingredients__text" data-halal-ingredients></p>
+                </section>
+
+                <section class="halal-additives" data-halal-additives-wrap hidden>
+                  <h4>Additives</h4>
+                  <ul class="halal-additives__list" data-halal-additives></ul>
+                </section>
+
                 <dl class="halal-result__meta">
                   <div><dt>Barcode</dt><dd data-halal-barcode>-</dd></div>
-                  <div><dt>Source</dt><dd>Simulated  check</dd></div>
+                  <div><dt>Source</dt><dd>Open Food Facts</dd></div>
+                  <div><dt>Labels</dt><dd data-halal-labels>-</dd></div>
                 </dl>
-                <p class="halal-result__note">No live barcode database is wired up yet. This dummy result demonstrates the complete scan flow.</p>
+                <p class="halal-result__note" data-halal-note>General guide. Verify ingredients and sourcing with the manufacturer.</p>
               </article>
             </form>
 
             <div class="tool-card__foot">
-              <span class="tool-status"><span class="status-dot" aria-hidden="true"></span>Simulated scan</span>
+              <span class="tool-status"><span class="status-dot" aria-hidden="true"></span>Open Food Facts</span>
               <span class="tool-card__glyph" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                   <path d="M5 12h14M13 6l6 6-6 6"/>
@@ -228,7 +246,7 @@
           <div class="phase-note__body">
             <p class="eyebrow">Tools</p>
             <h2>Quiet helpers, ready to use.</h2>
-            <p>Zakat, halal, and qibla are live. The scanner is simulated for now; the compass reads your saved location and optional device orientation.</p>
+            <p>Zakat, halal, and qibla are live. Halal checks use Open Food Facts for barcodes and local E-number data; verify ingredients with the manufacturer.</p>
             <div class="roadmap-chips" aria-label="Planned tools">
               <span class="tag tag--quiet">Tasbih counter</span>
               <span class="tag tag--quiet">Du‘a library</span>
