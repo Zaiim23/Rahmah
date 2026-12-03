@@ -77,14 +77,14 @@
             <p data-dua-count>Static offline collection</p>
           </div>
 
-          <div class="dua-tabs" role="tablist" aria-label="Dua categories" data-dua-tabs aria-busy="true">
-            <button class="dua-tab" type="button" role="tab" id="dua-tab-morning" aria-selected="true" aria-controls="dua-panel" data-category="morning">
+          <div class="dua-tabs" role="group" aria-label="Dua categories" data-dua-tabs aria-busy="true">
+            <button class="dua-tab" type="button" id="dua-tab-morning" aria-pressed="true" aria-controls="dua-panel" data-category="morning">
               Morning<span class="dua-tab__count" aria-hidden="true">-</span>
             </button>
-            <button class="dua-tab" type="button" role="tab" id="dua-tab-evening" aria-selected="false" aria-controls="dua-panel" data-category="evening">
+            <button class="dua-tab" type="button" id="dua-tab-evening" aria-pressed="false" aria-controls="dua-panel" data-category="evening">
               Evening<span class="dua-tab__count" aria-hidden="true">-</span>
             </button>
-            <button class="dua-tab" type="button" role="tab" id="dua-tab-daily" aria-selected="false" aria-controls="dua-panel" data-category="daily">
+            <button class="dua-tab" type="button" id="dua-tab-daily" aria-pressed="false" aria-controls="dua-panel" data-category="daily">
               Daily<span class="dua-tab__count" aria-hidden="true">-</span>
             </button>
           </div>
@@ -100,7 +100,7 @@
             <button class="btn btn--ghost" type="button" data-dua-retry>Try again</button>
           </div>
 
-          <div class="dua-panel" id="dua-panel" role="tabpanel" data-dua-panel aria-labelledby="dua-tab-morning">
+          <div class="dua-panel" id="dua-panel" data-dua-panel aria-labelledby="dua-tab-morning">
             <div class="dua-grid" data-dua-list hidden></div>
           </div>
 

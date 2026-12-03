@@ -94,13 +94,12 @@
 
         return (
           '<div class="dua-category" role="presentation">' +
-          '<button class="dua-tab" type="button" role="tab" id="dua-tab-' +
+          '<span class="dua-tablist">' +
+          '<button class="dua-tab" type="button" id="dua-tab-' +
           escapeHTML(category.id) +
-          '" aria-selected="' +
+          '" aria-pressed="' +
           (selected ? "true" : "false") +
-          '" aria-controls="dua-panel" tabindex="' +
-          (selected ? "0" : "-1") +
-          '" data-category="' +
+          '" aria-controls="dua-panel" data-category="' +
           escapeHTML(category.id) +
           '">' +
           escapeHTML(label) +
@@ -108,6 +107,7 @@
           count +
           "</span>" +
           "</button>" +
+          "</span>" +
           '<button class="dua-reset" type="button" data-reset-category="' +
           escapeHTML(category.id) +
           '" aria-label="Reset counts for ' + escapeHTML(label) + '">Reset</button>' +

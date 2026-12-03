@@ -2403,7 +2403,7 @@ html[data-theme="dark"] .theme-switch__thumb {
   color: var(--text);
 }
 
-.dua-tab[aria-selected="true"] {
+.dua-tab[aria-pressed="true"] {
   border-color: var(--accent-border);
   background: var(--accent-soft);
   color: var(--accent-strong);
@@ -2418,6 +2418,10 @@ html[data-theme="dark"] .theme-switch__thumb {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+
+.dua-tablist {
+  display: inline-flex;
 }
 
 .dua-reset {
@@ -2446,7 +2450,7 @@ html[data-theme="dark"] .theme-switch__thumb {
   color: var(--muted);
 }
 
-.dua-tab[aria-selected="true"] .dua-tab__count {
+.dua-tab[aria-pressed="true"] .dua-tab__count {
   color: var(--accent);
 }
 
