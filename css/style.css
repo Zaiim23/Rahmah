@@ -1537,6 +1537,10 @@ html[data-theme="dark"] .theme-switch__thumb {
   text-transform: uppercase;
 }
 
+.explore-actions {
+  margin-top: 14px;
+}
+
 .explore-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));

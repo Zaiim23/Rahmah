@@ -354,6 +354,16 @@
     window.dispatchEvent(new CustomEvent("rahmah:settings", { detail: settings }));
   }
 
+  function formatCoordinates(latitude, longitude) {
+    const lat = Number(latitude);
+    const lng = Number(longitude);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+      return "Location unknown";
+    }
+
+    return "Lat: " + lat.toFixed(2) + ", Lon: " + lng.toFixed(2);
+  }
+
   function updateLocationLabels(settings) {
     $$("[data-location-label]").forEach(function (element) {
       element.textContent = settings.city || formatCoordinates(settings.latitude, settings.longitude);
@@ -686,6 +696,48 @@
       }
       qiblaAligned = aligned;
     });
+  }
+
+  function openMosqueSearch() {
+    const current = getSettings();
+    const fallbackCity = current.city || formatCoordinates(current.latitude, current.longitude);
+
+    function openMaps(label) {
+      const query = encodeURIComponent(label || fallbackCity || "mosques");
+      window.open(
+        "https://www.google.com/maps/search/mosques+in+" + query,
+        "_blank",
+        "noopener,noreferrer"
+      );
+    }
+
+    if (!navigator.geolocation) {
+      openMaps(fallbackCity);
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      async function (position) {
+        const lat = Number(position.coords.latitude);
+        const lng = Number(position.coords.longitude);
+        let label = formatCoordinates(lat, lng);
+
+        if (window.RahmahAPI && window.RahmahAPI.reverseGeocode) {
+          try {
+            const place = await window.RahmahAPI.reverseGeocode(lat, lng);
+            if (place && place.label) {
+              label = place.label;
+            }
+          } catch (error) {}
+        }
+
+        openMaps(label);
+      },
+      function () {
+        openMaps(fallbackCity);
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 600000 }
+    );
   }
 
   /* ---------- Qibla compass ---------- */
@@ -1169,16 +1221,6 @@
       citySearch.value = settings.city;
     }
     setFormTimeFormat(form, settings.timeFormat);
-  }
-
-  function formatCoordinates(latitude, longitude) {
-    const lat = Number(latitude);
-    const lng = Number(longitude);
-    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
-      return "Location unknown";
-    }
-
-    return "Lat: " + lat.toFixed(2) + ", Lon: " + lng.toFixed(2);
   }
 
   async function setReverseGeocodedLocation(form, latitude, longitude) {
@@ -2185,6 +2227,10 @@
     document.addEventListener("click", function (event) {
       if (event.target.closest("[data-retry-prayers]")) {
         loadDashboardPrayerTimes(getSettings());
+      }
+
+      if (event.target.closest("[data-find-mosques]")) {
+        openMosqueSearch();
       }
     });
 
