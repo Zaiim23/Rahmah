@@ -351,6 +351,7 @@
     }
 
     updateSidebarLocation();
+    updateFindMosquesLink(settings);
     window.dispatchEvent(new CustomEvent("rahmah:settings", { detail: settings }));
   }
 
@@ -364,10 +365,41 @@
     return "Lat: " + lat.toFixed(2) + ", Lon: " + lng.toFixed(2);
   }
 
+  function updateFindMosquesLink(settings) {
+    const link = document.getElementById("find-mosques-link");
+    if (!link) {
+      return;
+    }
+
+    const lat = Number(settings.latitude);
+    const lng = Number(settings.longitude);
+    const hasCoordinates = Number.isFinite(lat) && Number.isFinite(lng);
+    const city = String(settings.city || settings.cityLabel || "").trim();
+    const country = String(settings.country || "").trim();
+    const knownCity = city && !/^Lat\s*:/i.test(city) && !/^Location unknown$/i.test(city);
+    let query = "";
+
+    if (knownCity) {
+      query = city;
+      if (country && query.toLowerCase().indexOf(country.toLowerCase()) === -1) {
+        query += ", " + country;
+      }
+      query = encodeURIComponent(query);
+    } else if (hasCoordinates) {
+      query = encodeURIComponent(lat.toFixed(6) + "," + lng.toFixed(6));
+    } else {
+      query = encodeURIComponent("Copenhagen,Denmark");
+    }
+
+    link.href = "https://www.google.com/maps/search/mosques+in+" + query;
+  }
+
   function updateLocationLabels(settings) {
     $$("[data-location-label]").forEach(function (element) {
       element.textContent = settings.city || formatCoordinates(settings.latitude, settings.longitude);
     });
+
+    updateFindMosquesLink(settings);
 
     $$("[data-method-label]").forEach(function (element) {
       element.textContent = getMethodName(settings.method);
@@ -704,48 +736,6 @@
       }
       qiblaAligned = aligned;
     });
-  }
-
-  function openMosqueSearch() {
-    const current = getSettings();
-    const fallbackCity = current.city || formatCoordinates(current.latitude, current.longitude);
-
-    function openMaps(label) {
-      const query = encodeURIComponent(label || fallbackCity || "mosques");
-      window.open(
-        "https://www.google.com/maps/search/mosques+in+" + query,
-        "_blank",
-        "noopener,noreferrer"
-      );
-    }
-
-    if (!navigator.geolocation) {
-      openMaps(fallbackCity);
-      return;
-    }
-
-    navigator.geolocation.getCurrentPosition(
-      async function (position) {
-        const lat = Number(position.coords.latitude);
-        const lng = Number(position.coords.longitude);
-        let label = formatCoordinates(lat, lng);
-
-        if (window.RahmahAPI && window.RahmahAPI.reverseGeocode) {
-          try {
-            const place = await window.RahmahAPI.reverseGeocode(lat, lng);
-            if (place && place.label) {
-              label = place.label;
-            }
-          } catch (error) {}
-        }
-
-        openMaps(label);
-      },
-      function () {
-        openMaps(fallbackCity);
-      },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 600000 }
-    );
   }
 
   /* ---------- Qibla compass ---------- */
@@ -1235,12 +1225,16 @@
     const lat = Number(latitude);
     const lng = Number(longitude);
     let label = formatCoordinates(lat, lng);
+    let country = "";
 
     if (window.RahmahAPI && window.RahmahAPI.reverseGeocode) {
       try {
         const place = await window.RahmahAPI.reverseGeocode(lat, lng);
         if (place && place.label) {
           label = place.label;
+        }
+        if (place && place.country) {
+          country = place.country;
         }
       } catch (error) {}
     }
@@ -1263,7 +1257,8 @@
       longitude: lng,
       method: current.method,
       school: current.school,
-      timeFormat: current.timeFormat
+      timeFormat: current.timeFormat,
+      country: country || current.country || ""
     });
   }
 
@@ -1300,7 +1295,8 @@
         ' data-city-suggestion data-lat="' + Number(suggestion.latitude).toFixed(6) + '"' +
         ' data-lon="' + Number(suggestion.longitude).toFixed(6) + '"' +
         ' data-label="' + escapeHTML(label) + '"' +
-        ' data-name="' + escapeHTML(suggestion.name || label) + '">' +
+        ' data-name="' + escapeHTML(suggestion.name || label) + '"' +
+        ' data-country="' + escapeHTML(suggestion.country || "") + '">' +
         "<span class=\"city-option__name\">" + escapeHTML(suggestion.name || label) + "</span>" +
         "<span class=\"city-option__meta\">" + escapeHTML([suggestion.admin1, suggestion.country].filter(Boolean).join(", ")) + "</span>" +
         "</button>"
@@ -1342,6 +1338,12 @@
       }
       closeCityDropdown(citySearch, cityDropdown);
       form.dispatchEvent(new Event("change", { bubbles: true }));
+      updateFindMosquesLink({
+        city: label,
+        country: suggestion.dataset.country || "",
+        latitude: suggestion.dataset.lat,
+        longitude: suggestion.dataset.lon
+      });
       if (window.Rahmah && window.Rahmah.updateSidebarLocation) {
         window.Rahmah.updateSidebarLocation();
       }
@@ -2235,10 +2237,6 @@
     document.addEventListener("click", function (event) {
       if (event.target.closest("[data-retry-prayers]")) {
         loadDashboardPrayerTimes(getSettings());
-      }
-
-      if (event.target.closest("[data-find-mosques]")) {
-        openMosqueSearch();
       }
     });
 
