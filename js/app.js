@@ -1834,6 +1834,7 @@
 
   function setDashboardLoading(hero) {
     hero.setAttribute("aria-busy", "true");
+    updateDynamicReminder([], []);
 
     const name = $("[data-next-prayer-name]", hero);
     const arabic = $("[data-next-prayer-arabic]", hero);
@@ -1879,6 +1880,53 @@
         );
       }).join("");
     }
+  }
+
+  function getPrayerTime(timings, name) {
+    const list = Array.isArray(timings) ? timings : [];
+    return list.find(function (prayer) {
+      return prayer.name === name;
+    });
+  }
+
+  let reminderTimer = 0;
+
+  function updateDynamicReminder(todayTimings, railTimings) {
+    const element = document.getElementById("dynamic-reminder");
+    if (!element) {
+      return;
+    }
+
+    const fajr = getPrayerTime(todayTimings, "Fajr");
+    const dhuhr = getPrayerTime(todayTimings, "Dhuhr");
+    const maghrib = getPrayerTime(todayTimings, "Maghrib");
+    const now = Date.now();
+    let message = "Seek peace in the early hours.";
+
+    if (fajr && dhuhr && maghrib) {
+      const fajrTime = fajr.date.getTime();
+      const dhuhrTime = dhuhr.date.getTime();
+      const maghribTime = maghrib.date.getTime();
+
+      if (now < fajrTime) {
+        message = "Seek peace in the early hours.";
+      } else if (now < dhuhrTime) {
+        message = "May Allah put barakah in your morning.";
+      } else if (now < maghribTime) {
+        message = "Pause, breathe, and remember Allah.";
+      } else {
+        message = "End your day in gratitude.";
+      }
+    } else if (Array.isArray(todayTimings) && todayTimings.length) {
+      message = "May Allah put barakah in your morning.";
+    }
+
+    window.clearTimeout(reminderTimer);
+    element.classList.add("is-changing");
+    reminderTimer = window.setTimeout(function () {
+      element.textContent = message;
+      element.classList.remove("is-changing");
+    }, 140);
   }
 
   function renderPrayerRail(rail, timings, nextKey, timeFormat) {
@@ -1979,6 +2027,7 @@
   function renderPrayerError(hero, error) {
     window.clearInterval(dashboardTimer);
     dashboardTimer = null;
+    updateDynamicReminder([], []);
     hero.removeAttribute("aria-busy");
 
     const name = $("[data-next-prayer-name]", hero);
@@ -2121,6 +2170,7 @@
       }
 
       renderPrayerRail(rail, railTimings, nextPrayer.key, settings.timeFormat);
+      updateDynamicReminder(todayTimings, railTimings);
       if (rail) {
         rail.setAttribute(
           "aria-label",
@@ -2263,6 +2313,7 @@
     updateLocationLabels(settings);
     renderQibla(settings);
     renderDates();
+    updateDynamicReminder([], []);
     loadDashboardPrayerTimes(settings);
 
     document.addEventListener("click", function (event) {
