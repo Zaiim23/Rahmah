@@ -9,7 +9,8 @@
   /* ---------- Constants ---------- */
   const STORAGE_KEYS = {
     theme: "rahmah:theme",
-    settings: "rahmah:settings"
+    settings: "rahmah:settings",
+    timeFormat: "rahmah:time-format"
   };
 
   const DEFAULT_SETTINGS = {
@@ -18,7 +19,7 @@
     longitude: 12.5683,
     method: 3,
     school: 0,
-    timeFormat: "24"
+    timeFormat: "24h"
   };
 
   const METHOD_NAMES = {
@@ -123,14 +124,21 @@
     });
   }
 
+  function normalizeTimeFormat(value) {
+    return value === "12" || value === "12h" || value === "12-hour" ? "12h" : "24h";
+  }
+
   function getSettings() {
     try {
       const raw = localStorage.getItem(STORAGE_KEYS.settings);
       if (!raw) {
-        return Object.assign({}, DEFAULT_SETTINGS);
+        return Object.assign({}, DEFAULT_SETTINGS, {
+          timeFormat: normalizeTimeFormat(localStorage.getItem(STORAGE_KEYS.timeFormat) || DEFAULT_SETTINGS.timeFormat)
+        });
       }
       const parsed = JSON.parse(raw);
-      return Object.assign({}, DEFAULT_SETTINGS, parsed);
+      const timeFormat = localStorage.getItem(STORAGE_KEYS.timeFormat) || parsed.timeFormat || DEFAULT_SETTINGS.timeFormat;
+      return Object.assign({}, DEFAULT_SETTINGS, parsed, { timeFormat: normalizeTimeFormat(timeFormat) });
     } catch (error) {
       return Object.assign({}, DEFAULT_SETTINGS);
     }
@@ -344,15 +352,19 @@
 
   /* ---------- Shared settings ---------- */
   function saveSettings(settings) {
+    const normalizedTime = normalizeTimeFormat(settings.timeFormat);
+    const next = Object.assign({}, settings, { timeFormat: normalizedTime });
+
     try {
-      localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(settings));
+      localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(next));
+      localStorage.setItem(STORAGE_KEYS.timeFormat, normalizedTime);
     } catch (error) {
       showToast("This browser could not save your settings.");
     }
 
     updateSidebarLocation();
-    updateMosqueLink(settings);
-    window.dispatchEvent(new CustomEvent("rahmah:settings", { detail: settings }));
+    updateMosqueLink(next);
+    window.dispatchEvent(new CustomEvent("rahmah:settings", { detail: next }));
   }
 
   function formatCoordinates(latitude, longitude) {
@@ -432,14 +444,19 @@
 
     const hours = Number(match[1]);
     const minutes = Number(match[2]);
+    const date = new Date();
+    date.setHours(hours, minutes, 0, 0);
+    const hour12 = normalizeTimeFormat(timeFormat || getSettings().timeFormat) === "12h";
 
-    if (timeFormat === "12") {
-      const period = hours >= 12 ? "PM" : "AM";
-      const hour = hours % 12 || 12;
-      return hour + ":" + pad2(minutes) + " " + period;
-    }
+    return date.toLocaleTimeString("en-US", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: hour12
+    });
+  }
 
-    return pad2(hours) + ":" + pad2(minutes);
+  function formatTime(time, timeFormat) {
+    return formatClock(time, timeFormat);
   }
 
   function getTimeZoneAbbr(date, timeZone) {
@@ -1197,7 +1214,7 @@
       return new Intl.DateTimeFormat("en-GB", {
         hour: "2-digit",
         minute: "2-digit",
-        hour12: false
+        hour12: normalizeTimeFormat(getSettings().timeFormat) === "12h"
       }).format(new Date(timestamp));
     } catch (error) {
       return "";
@@ -1206,15 +1223,20 @@
 
   /* ---------- Settings page ---------- */
   function setFormTimeFormat(form, value) {
-    const normalized = value === "12" ? "12" : "24";
+    const normalized = normalizeTimeFormat(value);
     const hidden = form.querySelector('input[name="timeFormat"]');
     if (hidden) {
       hidden.value = normalized;
     }
 
     $$("[data-time-format]", form).forEach(function (button) {
-      button.setAttribute("aria-pressed", String(button.dataset.timeFormat === normalized));
+      button.setAttribute("aria-pressed", String(normalizeTimeFormat(button.dataset.timeFormat) === normalized));
     });
+
+    const preview = form.querySelector("[data-time-preview]");
+    if (preview) {
+      preview.textContent = formatClock("13:45", normalized);
+    }
   }
 
   function fillSettingsForm(form, settings) {
@@ -1502,7 +1524,7 @@
       const longitude = Number(form.elements.longitude.value);
       let method = Number(form.elements.method.value);
       const school = Number(form.elements.school.value);
-      const timeFormat = form.elements.timeFormat.value === "12" ? "12" : "24";
+      const timeFormat = normalizeTimeFormat(form.elements.timeFormat.value);
 
       if (!city) {
         const citySearch = form.querySelector("#city-search");
@@ -2250,7 +2272,7 @@
     });
 
     window.addEventListener("storage", function (event) {
-      if (event.key !== STORAGE_KEYS.settings) {
+      if (event.key !== STORAGE_KEYS.settings && event.key !== STORAGE_KEYS.timeFormat) {
         return;
       }
 

@@ -147,12 +147,13 @@
                   </select>
                 </div>
                 <div class="field">
-                  <span class="field-label" id="time-format-label">Time format</span>
+                  <span class="field-label" id="time-format-label">Time Format</span>
                   <div class="segmented" role="group" aria-labelledby="time-format-label">
-                    <button type="button" data-time-format="24" aria-pressed="true">24-hour</button>
-                    <button type="button" data-time-format="12" aria-pressed="false">12-hour</button>
+                    <button type="button" data-time-format="24h" aria-pressed="true">24-hour</button>
+                    <button type="button" data-time-format="12h" aria-pressed="false">12-hour (AM/PM)</button>
                   </div>
-                  <input type="hidden" name="timeFormat" value="24">
+                  <input type="hidden" name="timeFormat" value="24h">
+                  <p class="field-hint" data-time-preview>13:45</p>
                 </div>
               </div>
 
