@@ -351,7 +351,7 @@
     }
 
     updateSidebarLocation();
-    updateFindMosquesLink(settings);
+    updateMosqueLink(settings);
     window.dispatchEvent(new CustomEvent("rahmah:settings", { detail: settings }));
   }
 
@@ -365,17 +365,19 @@
     return "Lat: " + lat.toFixed(2) + ", Lon: " + lng.toFixed(2);
   }
 
-  function updateFindMosquesLink(settings) {
+  function updateMosqueLink(settings) {
     const link = document.getElementById("find-mosques-link");
     if (!link) {
       return;
     }
 
-    const lat = Number(settings.latitude);
-    const lng = Number(settings.longitude);
+    const current = settings || getSettings();
+
+    const lat = Number(current.latitude);
+    const lng = Number(current.longitude);
     const hasCoordinates = Number.isFinite(lat) && Number.isFinite(lng);
-    const city = String(settings.city || settings.cityLabel || "").trim();
-    const country = String(settings.country || "").trim();
+    const city = String(current.city || current.cityLabel || "").trim();
+    const country = String(current.country || "").trim();
     const knownCity = city && !/^Lat\s*:/i.test(city) && !/^Location unknown$/i.test(city);
     let query = "";
 
@@ -392,6 +394,13 @@
     }
 
     link.href = "https://www.google.com/maps/search/mosques+in+" + query;
+
+    const mosqueTitle = knownCity ? city : hasCoordinates ? formatCoordinates(lat, lng) : "Copenhagen, Denmark";
+    const title = link.querySelector("[data-mosque-title]");
+    if (title) {
+      title.textContent = "Find Mosques in " + mosqueTitle;
+    }
+    link.title = "Find Mosques in " + mosqueTitle;
   }
 
   function updateLocationLabels(settings) {
@@ -399,7 +408,7 @@
       element.textContent = settings.city || formatCoordinates(settings.latitude, settings.longitude);
     });
 
-    updateFindMosquesLink(settings);
+    updateMosqueLink(settings);
 
     $$("[data-method-label]").forEach(function (element) {
       element.textContent = getMethodName(settings.method);
@@ -1338,7 +1347,7 @@
       }
       closeCityDropdown(citySearch, cityDropdown);
       form.dispatchEvent(new Event("change", { bubbles: true }));
-      updateFindMosquesLink({
+      updateMosqueLink({
         city: label,
         country: suggestion.dataset.country || "",
         latitude: suggestion.dataset.lat,

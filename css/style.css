@@ -1600,6 +1600,14 @@ html[data-theme="dark"] .theme-switch__thumb {
   line-height: 1.25;
 }
 
+.explore-card--mosque .explore-card__label {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .explore-card__meta {
   overflow: hidden;
   color: var(--faint);
