@@ -117,7 +117,6 @@
     }
   }
 
-  /* ---------- Audio UI ---------- */
   function showPlayer() {
     if (!refs.player) {
       return;
@@ -389,7 +388,6 @@
     });
   }
 
-  /* ---------- Rendering ---------- */
   function renderAside(result) {
     const chapter = result.chapter;
     const verses = result.verses;
@@ -756,7 +754,6 @@
     renderSurah(chapterResult.value);
   }
 
-  /* ---------- Boot ---------- */
   function init() {
     refs.reader = $("[data-reader]");
     if (!refs.reader) {

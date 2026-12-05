@@ -71,7 +71,6 @@
     });
   }
 
-  /* ---------- Rendering ---------- */
   function renderParagraphs(element, paragraphs, fallback) {
     if (!element) {
       return;
@@ -340,7 +339,6 @@
     setStatus("Reading a narration from " + collectionName + "…");
   }
 
-  /* ---------- Collections ---------- */
   function renderCollectionRow(collection, index) {
     const available = Boolean(collection.available);
     const count = available ? formatCount(collection.narrations) : "Unavailable";
@@ -492,7 +490,6 @@
     }
   }
 
-  /* ---------- Narration ---------- */
   async function loadRandomHadith(slug) {
     if (!window.RahmahAPI) {
       renderError("The hadith service did not load. Refresh the page and try again.");
@@ -538,7 +535,6 @@
     });
   }
 
-  /* ---------- Boot ---------- */
   function init() {
     refs.card = $("[data-hadith-card]");
     if (!refs.card) {

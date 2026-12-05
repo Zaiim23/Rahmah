@@ -6,7 +6,6 @@
 (function () {
   "use strict";
 
-  /* ---------- Constants ---------- */
   const STORAGE_KEYS = {
     theme: "rahmah:theme",
     settings: "rahmah:settings",
@@ -103,7 +102,6 @@
     star: '<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="7.5" y="7.5" width="17" height="17" stroke="currentColor" stroke-width="1.1"/><rect x="7.5" y="7.5" width="17" height="17" transform="rotate(45 16 16)" stroke="currentColor" stroke-width="1.1"/><circle cx="16" cy="16" r="2.2" fill="currentColor"/></svg>'
   };
 
-  /* ---------- Helpers ---------- */
   function $(selector, scope) {
     return (scope || document).querySelector(selector);
   }
@@ -156,7 +154,6 @@
     return document.body.dataset.page || "";
   }
 
-  /* ---------- Navigation ---------- */
   function renderNavigation() {
     const currentPage = getCurrentPage();
     const settings = getSettings();
@@ -241,7 +238,6 @@
     });
   }
 
-  /* ---------- Theme ---------- */
   let themeTransitionTimer = null;
   let toastTimer = null;
 
@@ -335,7 +331,6 @@
     });
   }
 
-  /* ---------- Toast ---------- */
   function showToast(message) {
     const toast = $("[data-toast]");
     if (!toast) {
@@ -350,7 +345,6 @@
     }, 3600);
   }
 
-  /* ---------- Shared settings ---------- */
   function saveSettings(settings) {
     const normalizedTime = normalizeTimeFormat(settings.timeFormat);
     const next = Object.assign({}, settings, { timeFormat: normalizedTime });
@@ -431,7 +425,6 @@
     });
   }
 
-  /* ---------- Date & time helpers ---------- */
   function pad2(value) {
     return String(value).padStart(2, "0");
   }
@@ -764,7 +757,6 @@
     });
   }
 
-  /* ---------- Qibla compass ---------- */
   function renderQiblaTicks() {
     const marks = [];
     for (let degree = 0; degree <= 360; degree += 30) {
@@ -794,7 +786,7 @@
       (Boolean(window.DeviceOrientationEvent) || "ondeviceorientation" in window) &&
       (("ontouchstart" in window) || navigator.maxTouchPoints > 0);
     const orientationFallback = "Live compass requires a mobile device.";
-    let orientationListenerAdded = false;
+    let orientationBound = false;
 
     function onOrientation(event) {
       let heading = null;
@@ -826,11 +818,11 @@
     }
 
     function addOrientationListener() {
-      if (orientationListenerAdded) {
+      if (orientationBound) {
         return;
       }
       window.addEventListener("deviceorientation", onOrientation);
-      orientationListenerAdded = true;
+      orientationBound = true;
     }
 
     if (!supported) {
@@ -882,7 +874,6 @@
     renderQibla(getSettings());
   }
 
-  /* ---------- Halal scanner ---------- */
   let halalRequestToken = 0;
 
   function normalizeTag(value) {
@@ -1086,7 +1077,6 @@
     }
   }
 
-  /* ---------- Local E-number lookup ---------- */
   let enumberDatabase = [];
   let enumberDisclaimer = "General guide only. Verify ingredients and sourcing with the manufacturer.";
   let enumberError = "";
@@ -1221,7 +1211,6 @@
     }
   }
 
-  /* ---------- Settings page ---------- */
   function setFormTimeFormat(form, value) {
     const normalized = normalizeTimeFormat(value);
     const hidden = form.querySelector('input[name="timeFormat"]');
@@ -1568,7 +1557,6 @@
     });
   }
 
-  /* ---------- Qur’an library ---------- */
   function isTypingTarget(target) {
     if (!target) {
       return false;
@@ -1827,10 +1815,9 @@
     applyFilters();
   }
 
-  /* ---------- Dashboard ---------- */
   let dashboardTimer = null;
-  let dashboardLoadToken = 0;
-  let dailyAyahToken = 0;
+  let dashboardToken = 0;
+  let ayahToken = 0;
 
   function setDashboardLoading(hero) {
     hero.setAttribute("aria-busy", "true");
@@ -2081,8 +2068,8 @@
       return;
     }
 
-    const token = dashboardLoadToken + 1;
-    dashboardLoadToken = token;
+    const token = dashboardToken + 1;
+    dashboardToken = token;
     setDashboardLoading(hero);
 
     try {
@@ -2093,7 +2080,7 @@
         school: settings.school
       });
 
-      if (token !== dashboardLoadToken) {
+      if (token !== dashboardToken) {
         return;
       }
 
@@ -2123,7 +2110,7 @@
             date: tomorrowDate
           });
 
-          if (token !== dashboardLoadToken) {
+          if (token !== dashboardToken) {
             return;
           }
 
@@ -2190,14 +2177,13 @@
 
       hero.removeAttribute("aria-busy");
     } catch (error) {
-      if (token !== dashboardLoadToken) {
+      if (token !== dashboardToken) {
         return;
       }
       renderPrayerError(hero, error);
     }
   }
 
-  /* ---------- Daily ayah ---------- */
   function setAyahStatus(card, message) {
     const element = $("[data-ayah-status]", card);
     if (element) {
@@ -2267,18 +2253,18 @@
       return;
     }
 
-    const token = dailyAyahToken + 1;
-    dailyAyahToken = token;
+    const token = ayahToken + 1;
+    ayahToken = token;
     setAyahLoading(card);
 
     try {
       const ayah = await window.RahmahAPI.getRandomAyah();
-      if (token !== dailyAyahToken) {
+      if (token !== ayahToken) {
         return;
       }
       renderDailyAyah(card, ayah);
     } catch (error) {
-      if (token !== dailyAyahToken) {
+      if (token !== ayahToken) {
         return;
       }
       renderAyahError(card, "We couldn’t reach the Qur’an service. Check your connection and try again.");
@@ -2340,7 +2326,6 @@
     });
   }
 
-  /* ---------- Zakat calculator ---------- */
   const NISAB_USD = 5000;
   const ZAKAT_RATE = 0.025;
   const GOLD_USD_PER_GRAM = 60;
@@ -2427,8 +2412,7 @@
     }
   }
 
-  /* ---------- PWA install prompt ---------- */
-  let deferredInstallPrompt = null;
+  let installPrompt = null;
 
   function isStandalone() {
     return (
@@ -2439,24 +2423,24 @@
   }
 
   function updateInstallButtons() {
-    const canInstall = Boolean(deferredInstallPrompt) && !isStandalone();
+    const canInstall = Boolean(installPrompt) && !isStandalone();
     $$("[data-install-app]").forEach(function (button) {
       button.hidden = !canInstall;
     });
   }
 
   async function promptInstall() {
-    if (!deferredInstallPrompt) {
+    if (!installPrompt) {
       return;
     }
 
-    const event = deferredInstallPrompt;
+    const event = installPrompt;
 
     try {
       await event.prompt();
       await event.userChoice;
     } catch (error) {} finally {
-      deferredInstallPrompt = null;
+      installPrompt = null;
       updateInstallButtons();
     }
   }
@@ -2464,7 +2448,7 @@
   function initInstallPrompt() {
     window.addEventListener("beforeinstallprompt", function (event) {
       event.preventDefault();
-      deferredInstallPrompt = event;
+      installPrompt = event;
       updateInstallButtons();
     });
 
@@ -2475,7 +2459,7 @@
     });
 
     window.addEventListener("appinstalled", function () {
-      deferredInstallPrompt = null;
+      installPrompt = null;
       updateInstallButtons();
       showToast("Rahmah installed.");
     });
@@ -2483,7 +2467,6 @@
     updateInstallButtons();
   }
 
-  /* ---------- Boot ---------- */
   function init() {
     renderNavigation();
     updateSidebarLocation();

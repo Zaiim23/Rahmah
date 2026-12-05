@@ -85,7 +85,6 @@ window.RahmahAPI = (function () {
   const hadithFileSizes = {};
   let quranChaptersCache = null;
 
-  /* ---------- Shared helpers ---------- */
   function pad(value) {
     return String(value).padStart(2, "0");
   }
@@ -313,7 +312,6 @@ window.RahmahAPI = (function () {
     );
   }
 
-  /* ---------- Prayer times ---------- */
   async function requestPrayerTimes(url) {
     const payload = await fetchJSON(url, { label: "The prayer service" });
 
@@ -405,7 +403,6 @@ window.RahmahAPI = (function () {
     }
   }
 
-  /* ---------- Qur’an ---------- */
   function normalizeTranslationText(html) {
     const template = document.createElement("template");
     template.innerHTML = String(html || "");
@@ -634,7 +631,6 @@ window.RahmahAPI = (function () {
     return chapters;
   }
 
-  /* ---------- Reverse geocoding ---------- */
   async function reverseGeocode(latitude, longitude) {
     const lat = Number(latitude);
     const lon = Number(longitude);
@@ -672,7 +668,6 @@ window.RahmahAPI = (function () {
     return { city: city || country, country: country, label: label };
   }
 
-  /* ---------- City geocoding ---------- */
   async function fetchCitySuggestions(query) {
     const trimmed = String(query || "").trim();
     if (trimmed.length < 2) {
@@ -693,7 +688,6 @@ window.RahmahAPI = (function () {
     return Array.isArray(payload.results) ? payload.results : [];
   }
 
-  /* ---------- Product lookup ---------- */
   /**
    * Fetch a product from Open Food Facts. Browsers may suppress User-Agent on
    * cross-origin requests, but we still set it for environments that allow it.
@@ -718,7 +712,6 @@ window.RahmahAPI = (function () {
     });
   }
 
-  /* ---------- Hadith ---------- */
   function htmlToParagraphs(html) {
     const source = String(html || "");
     if (!source) {
