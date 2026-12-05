@@ -1,5 +1,7 @@
 # Rahmah
 
+**[Live Demo](https://zaiim23.github.io/rahmah/)**
+
 Rahmah is a multi-page Islamic practice web app with prayer times, Qur'an, hadith, dua, tools, and PWA offline support.
 
 ## Tech stack
